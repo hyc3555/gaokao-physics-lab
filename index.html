@@ -52,7 +52,17 @@ nav .item .badge{margin-left:auto;font-size:10px;padding:1px 5px;border-radius:6
 .hud-pill span{color:var(--muted)}
 .hud-pill b{color:#eef3ff;font-weight:600}
 
-#refImgPop{position:absolute;right:12px;top:52px;width:270px;max-height:58%;background:rgba(15,23,40,.94);backdrop-filter:blur(8px);border:1px solid rgba(79,140,255,.45);border-radius:10px;box-shadow:0 12px 28px rgba(0,0,0,.55);z-index:6;display:none;flex-direction:column;overflow:hidden}
+#formulaHud{position:absolute;right:12px;top:50px;max-width:345px;display:flex;flex-direction:column;gap:4px;pointer-events:none;z-index:5}
+#formulaHud.hidden{display:none}
+.fm-row{background:rgba(10,16,29,.84);backdrop-filter:blur(7px);border:1px solid rgba(127,216,255,.22);border-radius:8px;padding:4px 9px;font-size:11.5px;line-height:1.38;display:flex;flex-direction:column;gap:1px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.fm-row.act{border-color:rgba(255,209,102,.72);background:rgba(26,36,60,.92)}
+.fm-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fm-tag{font-size:10px;padding:0 5px;border-radius:4px;background:rgba(79,140,255,.2);color:#b9d3ff;font-weight:600}
+.fm-row.act .fm-tag{background:rgba(255,209,102,.22);color:#ffe299}
+.fm-eq{color:#9fd8ff;font-weight:700;font-family:"Cambria Math","Segoe UI",sans-serif;font-size:12px}
+.fm-val{color:#ffd166;font-size:11px;font-variant-numeric:tabular-nums}
+
+#refImgPop{position:absolute;right:12px;top:52px;width:270px;max-height:58%;background:rgba(15,23,40,.94);backdrop-filter:blur(8px);border:1px solid rgba(79,140,255,.45);border-radius:10px;box-shadow:0 12px 28px rgba(0,0,0,.55);z-index:8;display:none;flex-direction:column;overflow:hidden}
 #refImgPop.show{display:flex}
 #refImgPop .rh{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;font-size:12px;color:#cfe0ff;border-bottom:1px solid var(--line)}
 #refImgPop .rh button{padding:2px 7px;font-size:11px;border-radius:5px}
@@ -179,7 +189,7 @@ textarea#probText{width:100%;height:112px;margin-top:8px;background:#0c1322;bord
   <div class="logo">⚛</div>
   <div>
     <h1>高考物理经典模型 · 交互演示实验室</h1>
-    <p>19 个经典模型 · 多过程/多场区自由组合 · 拍题/文本智能演示 · 实时受力与图像</p>
+    <p>27 个经典模型（力学·电磁·光学）· 多模型自由组合 · 拍题演示 · 实时同步公式</p>
   </div>
   <div class="hdr-actions">
     <button id="bGoCombo" class="btn-soft">🔗 多模型组合</button>
@@ -193,6 +203,7 @@ textarea#probText{width:100%;height:112px;margin-top:8px;background:#0c1322;bord
     <div id="stageWrap" class="card">
       <canvas id="cv"></canvas>
       <div id="miniHud"></div>
+      <div id="formulaHud"></div>
       <div id="refImgPop">
         <div class="rh"><span>原题参考图</span><button id="bCloseRef" class="sm">✕</button></div>
         <img id="refImgEl" alt="原题参考">
@@ -206,6 +217,7 @@ textarea#probText{width:100%;height:112px;margin-top:8px;background:#0c1322;bord
         <select id="spd"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
       </label>
       <button id="bToggleGraph">📉 隐藏图像</button>
+      <button id="bToggleFormula">📐 隐藏公式</button>
       <button id="bRefImg" style="display:none">🖼 原题</button>
       <span id="tdisp"></span>
     </div>
@@ -1836,6 +1848,734 @@ MODELS.acgen={
   tmax:25
 };
 
+/* ===================== 光学辅助函数 ===================== */
+function wlToRGB(nm){
+  let r=0,g=0,b=0;
+  if(nm>=380&&nm<440){ r=-(nm-440)/60; b=1; }
+  else if(nm>=440&&nm<490){ g=(nm-440)/50; b=1; }
+  else if(nm>=490&&nm<510){ g=1; b=-(nm-510)/20; }
+  else if(nm>=510&&nm<580){ r=(nm-510)/70; g=1; }
+  else if(nm>=580&&nm<645){ r=1; g=-(nm-645)/65; }
+  else if(nm>=645&&nm<=760){ r=1; }
+  let f=1;
+  if(nm>=380&&nm<420) f=0.35+0.65*(nm-380)/40;
+  else if(nm>700&&nm<=760) f=0.35+0.65*(760-nm)/60;
+  const cr=Math.round(clamp(r*f,0,1)*255), cg=Math.round(clamp(g*f,0,1)*255), cb=Math.round(clamp(b*f,0,1)*255);
+  return {r:cr,g:cg,b:cb,css:`rgb(${cr},${cg},${cb})`};
+}
+
+/* ===================== 12i. 连接体与滑轮 ===================== */
+function atwCalc(P){
+  const m1=P.m1, m2=P.m2;
+  if(P.mode==='atwood'){
+    const a=(m1-m2)*G0/(m1+m2), T=2*m1*m2*G0/(m1+m2);
+    return {a,T,f:0,N12:0};
+  }
+  if(P.mode==='table'){
+    const fmax=P.mu*m1*G0;
+    if(m2*G0<=fmax+1e-12) return {a:0,T:m2*G0,f:m2*G0,N12:0};
+    const a=(m2-P.mu*m1)*G0/(m1+m2), T=m2*(G0-a);
+    return {a,T,f:fmax,N12:0};
+  }
+  const f1=P.mu*m1*G0, f2=P.mu*m2*G0, ft=f1+f2;
+  if(P.F<=ft+1e-12) return {a:0,T:0,f:P.F,N12:Math.max(0,P.F-f1)};
+  const a=(P.F-ft)/(m1+m2), N12=m2*P.F/(m1+m2);
+  return {a,T:0,f:ft,N12};
+}
+MODELS.atwood={
+  name:'连接体与滑轮',cat:'力学',icon:'⚖️',desc:'阿特伍德机、桌边滑轮、水平推力连接体：整体法与隔离法经典内力公式',
+  controls:[
+    {id:'mode',label:'模型类型',type:'select',choices:[['atwood','竖直阿特伍德机'],['table','桌边滑轮拉滑块'],['push','水平推力连接体']],value:'atwood'},
+    {id:'m1',label:'物体 1 质量 m₁',unit:'kg',min:0.5,max:10,step:0.5,value:3},
+    {id:'m2',label:'物体 2 质量 m₂',unit:'kg',min:0.5,max:10,step:0.5,value:1},
+    {id:'mu',label:'动摩擦因数 μ',unit:'',min:0,max:0.8,step:0.05,value:0.2,vis:P=>P.mode!=='atwood'},
+    {id:'F',label:'水平推力 F',unit:'N',min:2,max:60,step:1,value:24,vis:P=>P.mode==='push'},
+    {id:'forces',label:'显示受力分析',type:'check',value:true,display:true},
+  ],
+  presets:[['阿特伍德机 (m₁=3, m₂=1)',{mode:'atwood',m1:3,m2:1}],['等质量平衡 (a=0, T=mg)',{mode:'atwood',m1:2,m2:2}],['桌边滑轮 (粗糙桌面)',{mode:'table',m1:2,m2:1.5,mu:0.25}],['水平推力连接体 (内力与μ无关!)',{mode:'push',m1:3,m2:1,mu:0.2,F:24}]],
+  theory:`<b>整体法求加速度</b>：不涉及内力时将系统视作整体，a = F<sub>外合</sub>/(m₁+m₂)。<br><b>隔离法求内力</b>：单独研究某一物体，F<sub>合</sub> = m<sub>i</sub>a。<br><b>三大结论</b>：<br>• 阿特伍德机：a=(m₁−m₂)g/(m₁+m₂)，<b>T=2m₁m₂g/(m₁+m₂)</b>。<br>• 水平推力连接体：无论桌面光滑还是动摩擦因数 μ 相同，内力 <b>N₁₂ = m₂F/(m₁+m₂)</b>（与 μ 无关！）。`,
+  init(P){ return {s:0,v:0,rot:0,...atwCalc(P)}; },
+  step(S,P,dt){
+    const c=atwCalc(P); Object.assign(S,c);
+    S.v+=c.a*dt; S.s+=S.v*dt; S.rot+=S.v*dt/0.35;
+    if(P.mode==='atwood'&&Math.abs(S.s)>=2.2){ S.s=sgn(S.s)*2.2; S.done=true; S.msg='物体到达滑轮行程限位'; }
+    else if(P.mode==='table'&&S.s>=3.0){ S.s=3.0; S.done=true; S.msg='物体抵达桌边滑轮'; }
+    else if(P.mode==='push'&&S.s>=5.0){ S.s=5.0; S.done=true; S.msg='连接体移出视野'; }
+    else if(c.a===0&&Math.abs(S.v)<1e-9&&S.t>0.2){ S.done=true; S.msg='系统受力平衡保持静止'; }
+  },
+  draw(S,P){
+    const V=view(-4.5,4.5,-3.2,3.2,24); grid(V);
+    if(P.mode==='atwood'){
+      const ox=V.X(0), oy=V.Y(2.1), rp=0.45*V.s;
+      line(ox,oy,ox,V.Y(3.1),'#6b7fa8',6); rect(ox-40,V.Y(3.1)-6,80,8,'#3b4a6b');
+      const y1=V.Y(-S.s), y2=V.Y(S.s);
+      line(ox-rp,oy,ox-rp,y1,'#d9dee8',2); line(ox+rp,oy,ox+rp,y2,'#d9dee8',2);
+      circ(ox,oy,rp,'#1b2538','#8fa3c7',3);
+      for(let i=0;i<3;i++){ const an=S.rot+i*2*Math.PI/3; line(ox,oy,ox+Math.cos(an)*(rp-4),oy+Math.sin(an)*(rp-4),'#8fa3c7',1.5); }
+      const b1=26+8*Math.cbrt(P.m1), b2=26+8*Math.cbrt(P.m2);
+      rect(ox-rp-b1/2,y1,b1,b1,'#4f8cff','rgba(255,255,255,.65)'); txt(`m₁=${P.m1}`,ox-rp,y1+b1/2,'#fff',11,'center','middle',true);
+      rect(ox+rp-b2/2,y2,b2,b2,'#ff9f43','rgba(255,255,255,.65)'); txt(`m₂=${P.m2}`,ox+rp,y2+b2/2,'#fff',11,'center','middle',true);
+      if(P.forces){
+        const k=46/Math.max(P.m1*G0,P.m2*G0,S.T,1);
+        arrow(ox-rp,y1,ox-rp,y1-S.T*k,C.T,'T'); arrow(ox-rp,y1+b1,ox-rp,y1+b1+P.m1*G0*k,C.G,'m₁g');
+        arrow(ox+rp,y2,ox+rp,y2-S.T*k,C.T,'T'); arrow(ox+rp,y2+b2,ox+rp,y2+b2+P.m2*G0*k,C.G,'m₂g');
+      }
+    } else if(P.mode==='table'){
+      const gy=V.Y(0.4), px=V.X(1.6), pr=0.35*V.s;
+      rect(0,gy,px,V.Y(-3.2)-gy,'#182235','#4a5c85');
+      const bx=V.X(-2.2+S.s), b1=26+8*Math.cbrt(P.m1), b2=24+8*Math.cbrt(P.m2), y2=V.Y(-0.3-S.s);
+      line(bx+b1/2,gy-b1/2,px,gy-pr,'#d9dee8',2); line(px+pr,gy-pr,px+pr,y2,'#d9dee8',2);
+      circ(px,gy-pr,pr,'#1b2538','#8fa3c7',2.5);
+      for(let i=0;i<3;i++){ const an=S.rot+i*2*Math.PI/3; line(px,gy-pr,px+Math.cos(an)*(pr-3),gy-pr+Math.sin(an)*(pr-3),'#8fa3c7',1.5); }
+      rect(bx-b1/2,gy-b1,b1,b1,'#4f8cff','rgba(255,255,255,.65)'); txt(`m₁=${P.m1}`,bx,gy-b1/2,'#fff',11,'center','middle',true);
+      rect(px+pr-b2/2,y2,b2,b2,'#ff9f43','rgba(255,255,255,.65)'); txt(`m₂=${P.m2}`,px+pr,y2+b2/2,'#fff',11,'center','middle',true);
+      if(P.forces){
+        const k=46/Math.max(P.m2*G0,S.T,S.f,1);
+        arrow(bx+b1/2,gy-b1/2,bx+b1/2+S.T*k,gy-b1/2,C.T,'T');
+        if(S.f>0) arrow(bx-b1/2,gy-4,bx-b1/2-S.f*k,gy-4,C.f,'f');
+        arrow(px+pr,y2,px+pr,y2-S.T*k,C.T,'T'); arrow(px+pr,y2+b2,px+pr,y2+b2+P.m2*G0*k,C.G,'m₂g');
+      }
+    } else {
+      const gy=V.Y(-0.6); ground(gy);
+      const b1=32+10*Math.cbrt(P.m1), b2=30+9*Math.cbrt(P.m2), x1=V.X(-3.2+S.s);
+      rect(x1,gy-b1,b1,b1,'#4f8cff','rgba(255,255,255,.65)'); txt(`m₁=${P.m1}`,x1+b1/2,gy-b1/2,'#fff',11,'center','middle',true);
+      rect(x1+b1,gy-b2,b2,b2,'#ff9f43','rgba(255,255,255,.65)'); txt(`m₂=${P.m2}`,x1+b1+b2/2,gy-b2/2,'#fff',11,'center','middle',true);
+      if(P.forces){
+        const k=56/Math.max(P.F,S.N12,1);
+        arrow(x1-P.F*k,gy-b1/2,x1,gy-b1/2,C.F,'F');
+        arrow(x1+b1,gy-b2/2-8,x1+b1+S.N12*k,gy-b2/2-8,C.v,'N₁₂');
+        arrow(x1+b1,gy-b2/2+8,x1+b1-S.N12*k,gy-b2/2+8,'#ff9aa5',"N₁₂'");
+      }
+    }
+  },
+  info(S,P){
+    const rows=[['时间 t',f(S.t)+' s'],['系统加速度 a',f(S.a,3)+' m/s²'],['速率 |v|',f(Math.abs(S.v),2)+' m/s'],['位移 s',f(S.s,2)+' m']];
+    if(P.mode==='push') rows.push(['接触内力 N₁₂',f(S.N12,2)+' N'],['理论 m₂F/(m₁+m₂)',f(P.m2*P.F/(P.m1+P.m2),2)+' N'],['总摩擦力',f(S.f,2)+' N']);
+    else rows.push(['绳张力 T',f(S.T,2)+' N'],['m₁g / m₂g',`${f(P.m1*G0,1)} / ${f(P.m2*G0,1)} N`]);
+    return rows;
+  },
+  graph:{series:[['速度 v (m/s)',C.v,S=>S.v],['加速度 a (m/s²)','#ffd166',S=>S.a]]},
+  tmax:12
+};
+
+/* ===================== 12j. 汽车启动模型 ===================== */
+MODELS.carstart={
+  name:'汽车启动模型',cat:'力学',icon:'🚗',desc:'恒定加速度启动（两阶段）vs 恒定功率启动（变加速），直观展示 P=Fv 与最大速度 vm',
+  controls:[
+    {id:'mode',label:'启动方式',type:'select',choices:[['const_a','恒定加速度启动（两阶段）'],['const_p','恒定功率启动（变加速）']],value:'const_a'},
+    {id:'m',label:'汽车质量 m',unit:'kg',min:500,max:5000,step:100,value:2000},
+    {id:'Pr',label:'额定功率 P额',unit:'kW',min:20,max:200,step:5,value:60},
+    {id:'f',label:'恒定阻力 f',unit:'N',min:500,max:5000,step:100,value:2000},
+    {id:'a0',label:'初始加速度 a₀',unit:'m/s²',min:0.5,max:5,step:0.1,value:1.5,vis:P=>P.mode==='const_a'},
+  ],
+  presets:[['恒加速度启动 (两阶段)',{mode:'const_a',m:2000,Pr:60,f:2000,a0:1.5}],['恒功率启动 (变加速)',{mode:'const_p',m:2000,Pr:60,f:2000}],['大功率跑车启动',{mode:'const_a',m:1500,Pr:150,f:1500,a0:4.0}],['高阻力重载启动',{mode:'const_p',m:4000,Pr:80,f:4000}]],
+  theory:`<b>核心关系</b>：<b>P = F·v</b>，a = (F−f)/m。<br><b>恒定加速度启动</b>：①匀加速阶段 F=f+ma₀ 恒定，P=Fv 线性增大，至 <b>P=P额</b> 时达阶段末速 <b>v₁=P额/(f+ma₀)</b>；②随后保持 P=P额，F=P额/v 减小、a 减小。<br><b>恒定功率启动</b>：一开始 P=P额，随 v 增大 F 减小、a 减小。<br><b>终态</b>：两种方式最终均在 F=f 时达到同一最大速度 <b>v<sub>m</sub> = P额 / f</b>。`,
+  init(P){
+    const Pr=P.Pr*1000, vm=Pr/P.f;
+    const v1=P.mode==='const_a'?Pr/(P.f+P.m*P.a0):0;
+    const t1=P.mode==='const_a'?v1/P.a0:null;
+    const v0=P.mode==='const_p'?0.5:0;
+    return {v:v0,x:0,a:P.mode==='const_a'?P.a0:(Math.min(12*P.f,Pr/v0)-P.f)/P.m,F:P.mode==='const_a'?P.f+P.m*P.a0:Math.min(12*P.f,Pr/v0),Pnow:P.mode==='const_p'?Pr:0,vm,v1,t1,phase:P.mode==='const_a'?1:2,markers:[]};
+  },
+  step(S,P,dt){
+    const Pr=P.Pr*1000;
+    if(P.mode==='const_a'&&S.phase===1){
+      S.F=P.f+P.m*P.a0; S.a=P.a0; S.v+=S.a*dt; S.Pnow=S.F*S.v;
+      if(S.Pnow>=Pr){ S.Pnow=Pr; S.phase=2; S.t1=S.t; S.markers=[{x:S.t,label:'达P额',color:'#ffd166'}]; }
+    } else {
+      S.phase=2; S.Pnow=Pr; S.F=Math.min(12*P.f,Pr/Math.max(S.v,0.3)); S.a=(S.F-P.f)/P.m; S.v+=S.a*dt;
+    }
+    S.x+=S.v*dt;
+    if(S.v>=S.vm*0.995){ S.msg='已接近最大速度 vm = P额/f'; }
+  },
+  draw(S,P){
+    const gy=H*0.66;
+    // Scrolling road
+    ground(gy);
+    ctx.save(); ctx.strokeStyle='rgba(255,209,102,.38)'; ctx.lineWidth=3; ctx.setLineDash([28,22]); ctx.lineDashOffset=S.x*10;
+    ctx.beginPath(); ctx.moveTo(0,gy+18); ctx.lineTo(W,gy+18); ctx.stroke(); ctx.restore();
+    // Car body
+    const cx=W*0.36, w=120, h=38, wheelR=15, by=gy-wheelR-6;
+    ctx.save(); ctx.fillStyle='#3d7ef0'; ctx.strokeStyle='#cfe0ff'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.roundRect(cx-w/2,by-h,w,h,10); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(cx-w*0.28,by-h-26,w*0.58,28,8); ctx.fillStyle='#1f355e'; ctx.fill(); ctx.stroke(); ctx.restore();
+    // Wheels
+    const ang=S.x/0.35;
+    for(const wx of [cx-34,cx+34]){
+      circ(wx,gy-wheelR,wheelR,'#141b29','#9fb6ff',3);
+      for(let i=0;i<3;i++){ const a=ang+i*2*Math.PI/3; line(wx,gy-wheelR,wx+Math.cos(a)*(wheelR-4),gy-wheelR+Math.sin(a)*(wheelR-4),'#8fa3c7',1.5); }
+    }
+    // Vectors
+    const kF=72/Math.max(P.f*3,S.F,1);
+    arrow(cx+w/2+4,by-h/2,cx+w/2+4+Math.min(130,S.F*kF),by-h/2,C.F,'F牵',2.4);
+    arrow(cx-w/2-4,by-h/2,cx-w/2-4-P.f*kF,by-h/2,C.f,'f阻',2.2);
+    arrow(cx,by-h-42,cx+Math.min(130,S.v*4),by-h-42,C.v,null,2.2);
+    txt(`v = ${f(S.v,1)} m/s`,cx+Math.min(65,S.v*2),by-h-54,C.v,12,'center',undefined,true);
+    // Power bar
+    const px=W*0.14, pw=W*0.44, py=H*0.24, frac=clamp(S.Pnow/(P.Pr*1000),0,1);
+    txt(`发动机功率：${f(S.Pnow/1000,1)} / ${P.Pr} kW (${f(frac*100,0)}%)`,px,py-8,'#e8eefc',12);
+    rect(px,py,pw,14,'#182235','rgba(255,255,255,.16)');
+    rect(px,py,pw*frac,14,frac>0.99?'#ffd166':'#22d3a6');
+    txt(S.phase===1?'阶段①：恒加速度匀加速（P 线性增大）':'阶段②：恒定额定功率（a 逐渐减小 → 趋于 vm）',20,80,S.phase===1?'#22d3a6':'#ffd166',12.5);
+  },
+  info(S,P){ return [['阶段',S.phase===1?'① 匀加速':'② 恒功率变加速'],['时间 t',f(S.t)+' s'],['瞬时速度 v',f(S.v)+' m/s'],['最大速度 vm=P额/f',f(S.vm)+' m/s'],['瞬时加速度 a',f(S.a,3)+' m/s²'],['牵引力 F',f(S.F,0)+' N'],['当前功率 P',f(S.Pnow/1000,1)+' kW'],['达额定功率时间 t₁',S.t1!=null?f(S.t1)+' s':'—'],['阶段末速 v₁',S.v1?f(S.v1)+' m/s':'—']]; },
+  graph:{series:[['速度 v (m/s)',C.v,S=>S.v],['功率 P (kW)','#ffd166',S=>S.Pnow/1000]],markers:S=>S.markers},
+  tmax:60
+};
+
+/* ===================== 12k. 人船模型与子弹打木块 ===================== */
+MODELS.manboat={
+  name:'人船与子弹打木块',cat:'力学',icon:'🛶',desc:'系统水平动量守恒：质心不变（人船）与内力生热 Q=f·Δs（子弹打木块）',
+  controls:[
+    {id:'mode',label:'模型类型',type:'select',choices:[['boat','人船模型（动量守恒·质心不变）'],['bullet','子弹打木块（嵌入 / 穿透）']],value:'boat'},
+    {id:'mp',label:'人的质量 m人',unit:'kg',min:20,max:120,step:5,value:60,vis:P=>P.mode==='boat'},
+    {id:'Mboat',label:'船的质量 M船',unit:'kg',min:60,max:400,step:10,value:180,vis:P=>P.mode==='boat'},
+    {id:'Lb',label:'船长 L',unit:'m',min:2,max:10,step:0.5,value:6,vis:P=>P.mode==='boat'},
+    {id:'vp',label:'人相对船行进速率',unit:'m/s',min:0.5,max:4,step:0.1,value:1.5,vis:P=>P.mode==='boat'},
+    {id:'mb',label:'子弹质量 m',unit:'kg',min:0.01,max:0.2,step:0.01,value:0.05,vis:P=>P.mode==='bullet'},
+    {id:'Mb',label:'木块质量 M',unit:'kg',min:0.5,max:5,step:0.05,value:1.95,vis:P=>P.mode==='bullet'},
+    {id:'vb0',label:'子弹初速度 v₀',unit:'m/s',min:10,max:120,step:2,value:60,vis:P=>P.mode==='bullet'},
+    {id:'fb',label:'阻力 f',unit:'N',min:50,max:1000,step:10,value:200,vis:P=>P.mode==='bullet'},
+    {id:'dL',label:'木块长度 d',unit:'m',min:0.2,max:1.5,step:0.05,value:0.5,vis:P=>P.mode==='bullet'},
+  ],
+  presets:[['人船模型 (m=60, M=180)',{mode:'boat',mp:60,Mboat:180,Lb:6,vp:1.5}],['等质量人船 (各移 L/2)',{mode:'boat',mp:80,Mboat:80,Lb:6,vp:1.5}],['子弹嵌入木块 (共速)',{mode:'bullet',mb:0.05,Mb:1.95,vb0:60,fb:200,dL:0.6}],['子弹穿透木块',{mode:'bullet',mb:0.05,Mb:1.95,vb0:90,fb:200,dL:0.4}]],
+  theory:`<b>人船模型</b>：系统水平合外力为零且初动量为 0，平均动量守恒 <b>m人·s人 = M船·s船</b>，且 s人 + s船 = L。<br>得 <b>s人 = M船L/(m人+M船)</b>，<b>s船 = m人L/(m人+M船)</b>，系统质心位置始终不变！<br><b>子弹打木块</b>：动量守恒 mv₀ = (m+M)v共（若嵌入）；摩擦生热 <b>Q = f·Δs相对 = ΔEk损</b>。`,
+  init(P){
+    if(P.mode==='boat'){
+      const xB0=-P.Lb/2, xM0=xB0+0.3, sRel=0;
+      const xcm=(P.mp*xM0+P.Mboat*0)/(P.mp+P.Mboat);
+      return {xB0,xM0,xcm,sRel,sMan:0,sBoat:0,xM:xM0,xB:xB0,vM:0,vB:0};
+    }
+    return {x1:-0.8,x2:0,v1:P.vb0,v2:0,inBlk:false,stuck:false,thru:false,depth:0,Q:0,E0:0.5*P.mb*P.vb0*P.vb0,dt:0.0002};
+  },
+  step(S,P,dt){
+    if(P.mode==='boat'){
+      const effL=P.Lb-0.6;
+      const vr=P.vp; S.sRel=Math.min(effL,S.sRel+vr*dt);
+      S.sMan=S.sRel*P.Mboat/(P.mp+P.Mboat);
+      S.sBoat=-S.sRel*P.mp/(P.mp+P.Mboat);
+      S.xB=S.xB0+S.sBoat; S.xM=S.xM0+S.sMan;
+      S.vM=vr*P.Mboat/(P.mp+P.Mboat); S.vB=-vr*P.mp/(P.mp+P.Mboat);
+      if(S.sRel>=effL){ S.vM=0; S.vB=0; S.done=true; S.msg='人走到船尾，系统同时停下（质心不动）'; }
+    } else {
+      if(!S.inBlk&&!S.thru){ S.x1+=S.v1*dt; if(S.x1>=S.x2){ S.inBlk=true; } }
+      else if(S.inBlk&&!S.stuck&&!S.thru){
+        const a1=-P.fb/P.mb, a2=P.fb/P.Mb;
+        const vr=S.v1-S.v2;
+        S.v1+=a1*dt; S.v2+=a2*dt;
+        S.x1+=S.v1*dt; S.x2+=S.v2*dt;
+        S.depth=S.x1-S.x2;
+        S.Q+=P.fb*Math.max(0,vr)*dt;
+        if(S.depth>=P.dL){ S.thru=true; S.inBlk=false; S.msg='子弹穿透木块！'; }
+        else if(S.v1<=S.v2){ const vc=P.mb*P.vb0/(P.mb+P.Mb); S.v1=S.v2=vc; S.stuck=true; S.msg=`子弹嵌入木块，共速 v=${f(vc)} m/s`; }
+      } else {
+        S.x1+=S.v1*dt; S.x2+=S.v2*dt;
+        if(S.x2>2.2||S.x1>3.0){ S.done=true; }
+      }
+    }
+  },
+  draw(S,P){
+    if(P.mode==='boat'){
+      const L=P.Lb, V=view(-L*1.1,L*1.1,-2.2,2.8,24); grid(V);
+      const wy=V.Y(0); rect(0,wy,W,H-wy,'rgba(56,120,210,.22)'); line(0,wy,W,wy,'#5c9dff',2.2);
+      // Fixed CM line
+      const cmX=V.X(S.xcm); line(cmX,V.Y(2.2),cmX,wy+42,'rgba(255,209,102,.55)',1.5,[5,4]); txt('质心不变',cmX,V.Y(2.2)-8,'#ffd166',11,'center');
+      // Boat
+      const bx0=V.X(S.xB), bw=L*V.s;
+      ctx.save(); ctx.beginPath(); ctx.moveTo(bx0,wy-16); ctx.lineTo(bx0+bw,wy-16); ctx.lineTo(bx0+bw-14,wy+14); ctx.lineTo(bx0+14,wy+14); ctx.closePath();
+      ctx.fillStyle='#8a6a45'; ctx.fill(); ctx.strokeStyle='#d4b18a'; ctx.lineWidth=2; ctx.stroke(); ctx.restore();
+      txt(`M船=${P.Mboat}kg`,bx0+bw/2,wy+2,'#fff',11,'center','middle',true);
+      // Person
+      const px=V.X(S.xM), py=wy-16;
+      circ(px,py-34,9,'#22d3a6','#fff',1.4); line(px,py-25,px,py-8,'#22d3a6',4); line(px,py-8,px-6,py,'#22d3a6',3); line(px,py-8,px+6,py,'#22d3a6',3);
+      txt(`m人=${P.mp}`,px,py-50,'#7ef5d4',11,'center');
+      // Displacement arrows
+      arrow(V.X(S.xM0),wy-74,px,wy-74,C.v,null,2);
+      txt(`s人 = ${f(S.sMan,2)} m`,(V.X(S.xM0)+px)/2,wy-85,C.v,12,'center',undefined,true);
+      arrow(V.X(S.xB0+L/2),wy+34,V.X(S.xB+L/2),wy+34,'#ffa94d',null,2);
+      txt(`s船 = ${f(Math.abs(S.sBoat),2)} m`,(V.X(S.xB0+L/2)+V.X(S.xB+L/2))/2,wy+51,'#ffa94d',12,'center',undefined,true);
+    } else {
+      const V=view(-1.0,2.8,-0.6,1.2,24); grid(V);
+      const gy=V.Y(0); ground(gy);
+      const bx0=V.X(S.x2), bw=P.dL*V.s, bh=66;
+      rect(bx0,gy-bh,bw,bh,'#8a6a45','#d4b18a');
+      // Penetration tunnel
+      if(S.depth>0){ const tw=Math.min(bw,S.depth*V.s); rect(bx0,gy-bh/2-5,tw,10,'rgba(10,14,24,.75)'); }
+      txt(`M=${P.Mb}kg`,bx0+bw/2,gy-bh-12,'#e8eefc',11.5,'center');
+      const px=V.X(S.x1), py=gy-bh/2;
+      rect(px-14,py-5,18,10,'#ffd166','#fff');
+      arrow(px+6,py,px+6+Math.min(60,S.v1*0.8),py,C.v,`v₁=${f(S.v1,1)}`,2);
+      if(S.v2>0.1) arrow(bx0+bw/2,gy+24,bx0+bw/2+Math.min(70,S.v2*8),gy+24,'#ffa94d',`v₂=${f(S.v2,1)}`,2);
+      txt(S.stuck?'子弹已嵌入木块，系统共速':S.thru?'子弹穿透木块！':`相对穿透深度 d=${f(S.depth,3)} / ${P.dL} m`,20,80,'#ffd166',12.5);
+    }
+  },
+  info(S,P){
+    if(P.mode==='boat') return [['时间 t',f(S.t)+' s'],['人位移 s人',f(S.sMan,3)+' m'],['船位移 s船',f(S.sBoat,3)+' m'],['m人·s人',f(P.mp*S.sMan,1)+' kg·m'],['M船·s船',f(P.Mboat*Math.abs(S.sBoat),1)+' kg·m'],['质心位置 xcm',f(S.xcm,3)+' m']];
+    const vc=P.mb*P.vb0/(P.mb+P.Mb), Qmax=0.5*P.mb*P.vb0*P.vb0*P.Mb/(P.mb+P.Mb);
+    return [['时间 t',f(S.t,4)+' s'],['子弹速度 v₁',f(S.v1,2)+' m/s'],['木块速度 v₂',f(S.v2,2)+' m/s'],['理论共速 v共',f(vc,2)+' m/s'],['穿透深度',f(S.depth,3)+' / '+P.dL+' m'],['摩擦生热 Q',f(S.Q,1)+' J'],['嵌入最大损耗',f(Qmax,1)+' J']];
+  },
+  graph:P=>P.mode==='boat'?{series:[['人位移 s人 (m)',C.v,S=>S.sMan],['船位移 s船 (m)','#ffa94d',S=>S.sBoat]]}:{series:[['子弹 v₁ (m/s)','#ffd166',S=>S.v1],['木块 v₂ (m/s)',C.v,S=>S.v2]]},
+  tmax:12
+};
+
+/* ===================== 12l. 机械波与波的干涉 ===================== */
+const _waveCv=document.createElement('canvas'); _waveCv.width=180; _waveCv.height=105;
+const _waveCtx=_waveCv.getContext('2d');
+MODELS.mechwave={
+  name:'机械波与波的干涉',cat:'力学',icon:'🌊',desc:'简谐横波（上下坡法判振向 + 波形对比）与双波源相干干涉场（加强/减弱点）',
+  controls:[
+    {id:'mode',label:'演示模块',type:'select',choices:[['travel','简谐横波传播（上下坡法）'],['interf','双波源干涉（加强/减弱点）']],value:'travel'},
+    {id:'lam',label:'波长 λ',unit:'m',min:1,max:6,step:0.2,value:3.2},
+    {id:'T',label:'周期 T',unit:'s',min:0.5,max:4,step:0.1,value:2.0},
+    {id:'A',label:'振幅 A',unit:'m',min:0.2,max:1.2,step:0.1,value:0.8,vis:P=>P.mode==='travel'},
+    {id:'dir',label:'传播方向',type:'select',choices:[['1','向右传播 (+x)'],['-1','向左传播 (−x)']],value:'1',vis:P=>P.mode==='travel'},
+    {id:'xp',label:'观察质点 P 的位置 xP',unit:'m',min:0,max:10,step:0.2,value:2.4,vis:P=>P.mode==='travel'},
+    {id:'d',label:'双波源间距 d',unit:'m',min:2,max:10,step:0.5,value:5.0,vis:P=>P.mode==='interf'},
+    {id:'phase',label:'波源相位',type:'select',choices:[['same','同相波源'],['opp','反相波源']],value:'same',vis:P=>P.mode==='interf'},
+    {id:'px',label:'观察点 P 的 x',unit:'m',min:-4,max:4,step:0.2,value:1.2,vis:P=>P.mode==='interf'},
+    {id:'py',label:'观察点 P 的 y',unit:'m',min:0.5,max:6,step:0.2,value:3.0,vis:P=>P.mode==='interf'},
+  ],
+  presets:[['向右传播·上下坡法',{mode:'travel',lam:3.2,T:2,A:0.8,dir:'1',xp:2.4}],['向左传播·波形对比',{mode:'travel',lam:3.2,T:2,A:0.8,dir:'-1',xp:2.4}],['双波源同相·加强点',{mode:'interf',lam:1.6,T:1.8,d:4.8,phase:'same',px:0,py:3.0}],['双波源同相·减弱点',{mode:'interf',lam:1.6,T:1.8,d:4.8,phase:'same',px:0.8,py:3.0}],['双波源反相干涉',{mode:'interf',lam:1.6,T:1.8,d:4.8,phase:'opp',px:0,py:3.0}]],
+  theory:`<b>波速公式</b>：<b>v = λ/T = λf</b>（波速由介质决定，周期由波源决定）。<br><b>上下坡法</b>：顺着波传播方向看，<b>上坡质点向下振，下坡质点向上振</b>；质点只上下振动、不随波迁移！<br><b>双波源干涉</b>（波程差 Δr=|r₁−r₂|）：<br>• 同相波源：Δr=kλ 为<b>加强点</b>(A合=2A)，Δr=(2k+1)λ/2 为<b>减弱点</b>(A合=0)。<br>• 反相波源：加强与减弱条件恰好互换。`,
+  init(P){ return {yP:0,vP:0}; },
+  step(S,P,dt){
+    if(P.mode==='travel'){
+      const ph=2*Math.PI*(S.t/P.T-(+P.dir)*P.xp/P.lam);
+      S.yP=P.A*Math.sin(ph); S.vP=(2*Math.PI*P.A/P.T)*Math.cos(ph);
+    }
+  },
+  draw(S,P){
+    if(P.mode==='travel'){
+      const V=view(-0.4,10.4,-1.8,1.9,24); grid(V);
+      line(V.X(0),V.Y(0),V.X(10),V.Y(0),'rgba(255,255,255,.25)',1.5);
+      const d=+P.dir;
+      // Ghost curve t + T/4
+      const gpts=[]; for(let i=0;i<=180;i++){ const x=10*i/180; gpts.push([x,P.A*Math.sin(2*Math.PI*((S.t+P.T/4)/P.T-d*x/P.lam))]); }
+      poly(gpts,V,'rgba(255,255,255,.28)',1.5,[5,5]);
+      // Current curve
+      const pts=[]; for(let i=0;i<=200;i++){ const x=10*i/200; pts.push([x,P.A*Math.sin(2*Math.PI*(S.t/P.T-d*x/P.lam))]); }
+      poly(pts,V,'#22d3a6',2.8);
+      // Vibrating particles + velocity arrows
+      for(let x=0.4;x<=9.6;x+=0.8){
+        const ph=2*Math.PI*(S.t/P.T-d*x/P.lam), y=P.A*Math.sin(ph), vy=Math.cos(ph);
+        const px=V.X(x), py=V.Y(y);
+        if(Math.abs(vy)>0.15) arrow(px,py,px,py-vy*22,'rgba(255,209,102,.7)',null,1.5);
+        circ(px,py,4,'#4f8cff','#fff',0.8);
+      }
+      // Highlighted particle P
+      const px=V.X(P.xp), py=V.Y(S.yP);
+      line(px,V.Y(-1.4),px,V.Y(1.4),'rgba(255,107,122,.28)',1,[3,4]);
+      circ(px,py,7.5,'#ff6b7a','#fff',1.6);
+      arrow(px,py,px,py-sgn(S.vP)*clamp(Math.abs(S.vP)*14,6,34),'#ffd166',S.vP>=0?'vP↑':'vP↓',2.2);
+      txt(`波速 v = λ/T = ${f(P.lam/P.T,2)} m/s   ${d>0?'→ 向右':'← 向左'}（虚线为 t+T/4 波形）`,20,80,'#7ef5d4',12);
+    } else {
+      const iw=180, ih=105, img=_waveCtx.createImageData(iw,ih), dat=img.data;
+      const sx1=-P.d/2, sx2=P.d/2, opp=P.phase==='opp'?Math.PI:0, w=2*Math.PI/P.T, k=2*Math.PI/P.lam;
+      for(let j=0;j<ih;j++){
+        const y=7.0*(1-j/(ih-1));
+        for(let i=0;i<iw;i++){
+          const x=-6+12*i/(iw-1);
+          const r1=Math.hypot(x-sx1,y), r2=Math.hypot(x-sx2,y);
+          const u=0.5*(Math.sin(w*S.t-k*r1)+Math.sin(w*S.t-k*r2+opp));
+          const idx=(j*iw+i)*4, mag=Math.abs(u);
+          if(u>=0){ dat[idx]=Math.round(18+40*mag); dat[idx+1]=Math.round(35+175*mag); dat[idx+2]=Math.round(65+150*mag); }
+          else { dat[idx]=Math.round(18+25*mag); dat[idx+1]=Math.round(28+60*mag); dat[idx+2]=Math.round(60+160*mag); }
+          dat[idx+3]=255;
+        }
+      }
+      _waveCtx.putImageData(img,0,0);
+      const V=view(-6,6,-1.1,7.2,18), x0=V.X(-6), x1=V.X(6), y0=V.Y(7), y1=V.Y(0);
+      ctx.drawImage(_waveCv,x0,y0,x1-x0,y1-y0);
+      // Sources & rays to P
+      const pX=V.X(P.px), pY=V.Y(P.py);
+      line(V.X(sx1),V.Y(0),pX,pY,'rgba(255,209,102,.65)',1.5,[5,4]);
+      line(V.X(sx2),V.Y(0),pX,pY,'rgba(255,209,102,.65)',1.5,[5,4]);
+      circ(V.X(sx1),V.Y(0),7,'#ff6b7a','#fff',1.5); txt('S₁',V.X(sx1),V.Y(0)-14,'#fff',12,'center',undefined,true);
+      circ(V.X(sx2),V.Y(0),7,'#ff6b7a','#fff',1.5); txt('S₂',V.X(sx2),V.Y(0)-14,'#fff',12,'center',undefined,true);
+      circ(pX,pY,7,'#ffd166','#08101c',2); txt('P',pX+11,pY,'#ffd166',13,'left','middle',true);
+      const r1=Math.hypot(P.px-sx1,P.py), r2=Math.hypot(P.px-sx2,P.py), dr=Math.abs(r1-r2), q=dr/P.lam;
+      const frac=Math.abs(q-Math.round(q)), half=Math.abs(q-(Math.floor(q)+0.5));
+      let cls='一般叠加点'; if(P.phase==='same'){ if(frac<0.08) cls='★ 振动加强点 (Δr≈kλ)'; else if(half<0.08) cls='○ 振动减弱点 (Δr≈(k+½)λ)'; } else { if(half<0.08) cls='★ 振动加强点 (反相 Δr≈(k+½)λ)'; else if(frac<0.08) cls='○ 振动减弱点 (反相 Δr≈kλ)'; }
+      txt(`Δr = ${f(dr,2)} m = ${f(q,2)}λ   |   ${cls}`,20,80,'#ffd166',12.5);
+    }
+  },
+  info(S,P){
+    if(P.mode==='travel') return [['时间 t',f(S.t)+' s'],['波速 v=λ/T',f(P.lam/P.T,2)+' m/s'],['波长 λ',P.lam+' m'],['周期 T',P.T+' s'],['P 点位移 yP',f(S.yP,3)+' m'],['P 点速度 vP',f(S.vP,2)+' m/s'],['振动方向',S.vP>=0?'向上 ↑':'向下 ↓']];
+    const r1=Math.hypot(P.px+P.d/2,P.py), r2=Math.hypot(P.px-P.d/2,P.py), dr=Math.abs(r1-r2);
+    return [['时间 t',f(S.t)+' s'],['r₁ / r₂',`${f(r1,2)} / ${f(r2,2)} m`],['波程差 Δr',f(dr,3)+' m'],['Δr / λ',f(dr/P.lam,3)],['波源相位',P.phase==='same'?'同相':'反相']];
+  },
+  graph:P=>P.mode==='travel'
+    ?{series:[['yP (m)','#ff6b7a',S=>S.yP],['vP (m/s)','#ffd166',S=>S.vP]]}
+    :{series:[['y₁ (m)','#5c9dff',(S,P)=>Math.sin(2*Math.PI*(S.t/P.T-Math.hypot(P.px+P.d/2,P.py)/P.lam))],
+              ['y合 (m)','#ffd166',(S,P)=>Math.sin(2*Math.PI*(S.t/P.T-Math.hypot(P.px+P.d/2,P.py)/P.lam))+Math.sin(2*Math.PI*(S.t/P.T-Math.hypot(P.px-P.d/2,P.py)/P.lam)+(P.phase==='opp'?Math.PI:0))]]},
+  tmax:30
+};
+
+/* ===================== 12m. 光学：折射、全反射与色散 ===================== */
+function refractCalc(iDeg,n,dir){
+  const i=iDeg*deg;
+  if(dir==='a2g'){ const sr=Math.sin(i)/n; return {r:Math.asin(sr)/deg,tir:false}; }
+  const sn=n*Math.sin(i);
+  if(sn>=1) return {r:NaN,tir:true,C:Math.asin(1/n)/deg};
+  return {r:Math.asin(sn)/deg,tir:false,C:Math.asin(1/n)/deg};
+}
+MODELS.refract={
+  name:'折射、全反射与色散',cat:'光学',icon:'💎',desc:'平行玻璃砖侧移、半圆形玻璃砖全反射临界角、三棱镜白光色散与全反射棱镜',
+  controls:[
+    {id:'mode',label:'光学元件',type:'select',choices:[['semi','半圆形玻璃砖（全反射临界）'],['slab','平行玻璃砖（侧移 Δx）'],['prism','三棱镜（色散 / 90°全反射）']],value:'semi'},
+    {id:'i',label:'入射角 i',unit:'°',min:0,max:85,step:1,value:35},
+    {id:'n',label:'玻璃折射率 n',unit:'',min:1.2,max:2.2,step:0.02,value:1.5},
+    {id:'d',label:'玻璃砖厚度 d',unit:'cm',min:1,max:4,step:0.2,value:2.2,vis:P=>P.mode==='slab'},
+    {id:'apex',label:'棱镜顶角 A',unit:'°',min:45,max:90,step:5,value:60,vis:P=>P.mode==='prism'},
+    {id:'disp',label:'光束类型',type:'select',choices:[['mono','单色光'],['white','复色/白光（红紫对比）']],value:'mono',vis:P=>P.mode!=='slab'},
+  ],
+  presets:[['半圆砖·折射 (i < C)',{mode:'semi',i:35,n:1.5,disp:'mono'}],['半圆砖·全反射 (i > C!)',{mode:'semi',i:50,n:1.5,disp:'mono'}],['半圆砖·红紫复色对比',{mode:'semi',i:41,n:1.5,disp:'white'}],['平行玻璃砖 (侧移 Δx)',{mode:'slab',i:45,n:1.5,d:2.2}],['三棱镜·白光色散',{mode:'prism',i:42,n:1.52,apex:60,disp:'white'}],['等腰直角全反射棱镜',{mode:'prism',i:45,n:1.5,apex:90,disp:'mono'}]],
+  theory:`<b>折射定律</b>：<b>n₁sinθ₁ = n₂sinθ₂</b>；绝对折射率 n = c / v > 1。<br><b>全反射条件</b>：①光从<b>光密</b>介质射向<b>光疏</b>介质；②入射角 i ≥ 临界角 C，其中 <b>sin C = 1 / n</b>。<br><b>平行玻璃砖</b>：出射光线与入射光线<b>平行</b>，侧移 Δx = d·sin(i−r)/cos r。<br><b>色散规律</b>：同种介质中 <b>n紫 > n红</b> → 紫光偏折最大、临界角最小、最先发生全反射！`,
+  init(P){ return {ph:0}; },
+  step(S,P,dt){ S.ph+=dt*2; },
+  draw(S,P){
+    const V=view(-4.6,4.6,-3.2,3.2,24); grid(V);
+    const ox=V.X(0), oy=V.Y(0), sc=V.s;
+    const pulse=(x1,y1,x2,y2,col)=>{ const t=(S.ph*0.45)%1; circ(x1+(x2-x1)*t,y1+(y2-y1)*t,3.5,col); };
+    if(P.mode==='semi'){
+      const R=2.6, rp=R*sc;
+      ctx.save(); ctx.beginPath(); ctx.arc(ox,oy,rp,0,Math.PI,true); ctx.closePath();
+      ctx.fillStyle='rgba(120,180,255,.16)'; ctx.fill(); ctx.strokeStyle='#7f9cff'; ctx.lineWidth=2.5; ctx.stroke(); ctx.restore();
+      line(ox,oy-rp-28,ox,oy+rp+24,'rgba(255,255,255,.28)',1.2,[5,5]); txt('法线',ox+6,oy-rp-18,C.muted,11);
+      const ir=P.i*deg;
+      const sx=ox-Math.sin(ir)*(rp+60), sy=oy-Math.cos(ir)*(rp+60);
+      const colIn=P.disp==='white'?'#fff':'#ffd166';
+      line(sx,sy,ox,oy,colIn,2.8); pulse(sx,sy,ox,oy,colIn);
+      // Partial / total reflected ray inside glass
+      const rx=ox+Math.sin(ir)*rp, ry=oy-Math.cos(ir)*rp;
+      const list=P.disp==='white'?[[P.n-0.05,'#ff5e6c','红'],[P.n+0.07,'#c77dff','紫']]:[[P.n,'#ffd166','']];
+      let anyTir=false;
+      for(const [ni,col,lb] of list){
+        const rc=refractCalc(P.i,ni,'g2a');
+        if(rc.tir){ anyTir=true; line(ox,oy,rx,ry,col,3); pulse(ox,oy,rx,ry,col); txt(`全反射! ${lb}`,rx+8,ry-6,col,11.5); }
+        else {
+          const rr=rc.r*deg, ex=ox+Math.sin(rr)*(rp+80), ey=oy+Math.cos(rr)*(rp+80);
+          line(ox,oy,ex,ey,col,2.5); pulse(ox,oy,ex,ey,col);
+          if(lb) txt(`${lb} r=${f(rc.r,1)}°`,ex+6,ey,col,11);
+          line(ox,oy,rx,ry,'rgba(255,255,255,.22)',1.3);
+        }
+      }
+      const crit=Math.asin(1/P.n)/deg;
+      txt(`临界角 C = arcsin(1/n) = ${f(crit,1)}°   |   入射角 i = ${P.i}°   ${anyTir?'★ 发生全反射':'发生折射'}`,20,80,anyTir?'#ff9aa5':'#7ef5d4',12.5);
+    } else if(P.mode==='slab'){
+      const d=P.d, topY=V.Y(d/2), botY=V.Y(-d/2), w=6.8*sc;
+      rect(ox-w/2,topY,w,botY-topY,'rgba(120,180,255,.16)','rgba(127,156,255,.9)');
+      const ir=P.i*deg, rc=refractCalc(P.i,P.n,'a2g'), rr=rc.r*deg;
+      const x1=ox-0.8*sc, y1=topY, x2=x1+Math.tan(rr)*(botY-topY), y2=botY;
+      const x0=x1-Math.tan(ir)*110, y0=y1-110;
+      const x3=x2+Math.tan(ir)*110, y3=y2+110;
+      line(x1,y1-60,x1,y1+55,'rgba(255,255,255,.28)',1,[4,4]);
+      line(x2,y2-55,x2,y2+60,'rgba(255,255,255,.28)',1,[4,4]);
+      // Undeflected dashed reference
+      line(x1,y1,x1+Math.tan(ir)*(botY-topY+110),y3,'rgba(255,255,255,.26)',1.3,[5,5]);
+      line(x0,y0,x1,y1,'#ffd166',2.6); pulse(x0,y0,x1,y1,'#ffd166');
+      line(x1,y1,x2,y2,'#22d3a6',2.6); pulse(x1,y1,x2,y2,'#22d3a6');
+      line(x2,y2,x3,y3,'#ffd166',2.6); pulse(x2,y2,x3,y3,'#ffd166');
+      const dx=d*Math.sin(ir-rr)/Math.cos(rr);
+      txt(`侧移 Δx = ${f(dx,2)} cm（出射与入射严格平行）`,20,80,'#ffd166',12.5);
+    } else {
+      const A=P.apex*deg, hp=2.8*sc, halfB=hp*Math.tan(A/2);
+      const T=[ox,oy-hp*0.55], BL=[ox-halfB,oy+hp*0.45], BR=[ox+halfB,oy+hp*0.45];
+      if(P.apex===90){
+        // Classic right-angle TIR prism (enters vertical leg, TIR on hypotenuse)
+        const P1=[ox-1.8*sc,oy+1.2*sc], P2=[ox+1.8*sc,oy+1.2*sc], P3=[ox-1.8*sc,oy-2.4*sc];
+        ctx.save(); ctx.beginPath(); ctx.moveTo(...P1); ctx.lineTo(...P2); ctx.lineTo(...P3); ctx.closePath();
+        ctx.fillStyle='rgba(120,180,255,.16)'; ctx.fill(); ctx.strokeStyle='#7f9cff'; ctx.lineWidth=2.5; ctx.stroke(); ctx.restore();
+        const hy=(P1[1]+P3[1])/2+0.2*sc, hx=P3[0]+(hy-P3[1]);
+        const crit=Math.asin(1/P.n)/deg, tir=45>=crit;
+        line(P3[0]-90,hy,hx,hy,'#ffd166',2.8); pulse(P3[0]-90,hy,hx,hy,'#ffd166');
+        if(tir){ line(hx,hy,hx,P1[1]+80,'#22d3a6',2.8); pulse(hx,hy,hx,P1[1]+80,'#22d3a6'); txt('45° ≥ C → 90° 全反射转折!',hx+12,hy-10,'#22d3a6',12); }
+        else { const r=Math.asin(P.n*Math.sin(45*deg)); line(hx,hy,hx+110*Math.sin(r-45*deg),hy-110*Math.cos(r-45*deg),'#ff9aa5',2.4); txt('n<√2 发生透射!',hx+12,hy-10,'#ff9aa5',12); }
+      } else {
+        ctx.save(); ctx.beginPath(); ctx.moveTo(...T); ctx.lineTo(...BL); ctx.lineTo(...BR); ctx.closePath();
+        ctx.fillStyle='rgba(120,180,255,.16)'; ctx.fill(); ctx.strokeStyle='#7f9cff'; ctx.lineWidth=2.5; ctx.stroke(); ctx.restore();
+        // Entry point midway on left face
+        const ex1=(T[0]+BL[0])/2, ey1=(T[1]+BL[1])/2;
+        const slopeL=(BL[1]-T[1])/(BL[0]-T[0]), normAngle=Math.atan(slopeL)-Math.PI/2; // normal pointing up-left
+        const nL=[-Math.cos(A/2),-Math.sin(A/2)];
+        const inAng=P.i*deg;
+        const inStart=[ex1-(Math.cos(inAng)*(-nL[0])-Math.sin(inAng)*(-nL[1]))*120, ey1-(Math.sin(inAng)*(-nL[0])+Math.cos(inAng)*(-nL[1]))*120];
+        line(ex1-120,ey1+20,ex1,ey1,P.disp==='white'?'#fff':'#ffd166',2.8);
+        const cols=P.disp==='white'?[[700,-0.04],[620,-0.02],[580,0],[530,0.02],[490,0.035],[450,0.055],[410,0.075]]:[[580,0]];
+        for(const [wl,dn] of cols){
+          const ni=P.n+dn, col=wlToRGB(wl).css;
+          const r1=Math.asin(clamp(Math.sin(inAng)/ni,-1,1)), r2=A-r1;
+          const ex2=(T[0]+BR[0])/2, ey2=(T[1]+BR[1])/2;
+          const dx2=ex2-ex1, dy2=ey2-ey1+(r1-A/2)*1.6*sc*0.5;
+          const mx2=T[0]+(BR[0]-T[0])*0.54, my2=T[1]+(BR[1]-T[1])*0.54+(r1-0.45)*0.9*sc;
+          line(ex1,ey1,mx2,my2,col,2.1);
+          const sr2=ni*Math.sin(r2);
+          if(Math.abs(sr2)<1){
+            const i2=Math.asin(sr2);
+            const angOut=(i2-A/2)*0.9+0.25;
+            line(mx2,my2,mx2+150*Math.cos(angOut),my2+150*Math.sin(angOut),col,2.2);
+          } else {
+            line(mx2,my2,mx2-50,my2+80,col,1.8,[4,3]);
+          }
+        }
+        txt(P.disp==='white'?'白光色散：红光偏折最小，紫光偏折最大':'单色光通过三棱镜向底边偏折',20,80,'#ffd166',12.5);
+      }
+    }
+  },
+  info(S,P){
+    const crit=Math.asin(1/P.n)/deg;
+    if(P.mode==='semi'){ const rc=refractCalc(P.i,P.n,'g2a'); return [['入射角 i',P.i+'°'],['折射率 n',P.n],['临界角 C',f(crit,2)+'°'],['折射角 r',rc.tir?'全反射!':f(rc.r,2)+'°'],['玻璃中光速 v=c/n',f(3/P.n,2)+'×10⁸ m/s']]; }
+    if(P.mode==='slab'){ const rc=refractCalc(P.i,P.n,'a2g'), dx=P.d*Math.sin((P.i-rc.r)*deg)/Math.cos(rc.r*deg); return [['入射角 i',P.i+'°'],['折射角 r',f(rc.r,2)+'°'],['厚度 d',P.d+' cm'],['侧移 Δx',f(dx,3)+' cm']]; }
+    return [['顶角 A',P.apex+'°'],['折射率 n',P.n],['临界角 C',f(crit,2)+'°'],['全反射棱镜条件',P.n>=Math.SQRT2?'满足 (n≥√2)':'不满足']];
+  },
+  graph:P=>{
+    if(P.mode==='semi') return {xl:'入射角 i (°)',series:[['折射角 r (°)','#ffd166']],markers:(S,P)=>[{x:P.i,label:`i=${P.i}°`,color:'#22d3a6'},{x:Math.asin(1/P.n)/deg,label:'C',color:'#ff6b7a'}],
+      staticData:(S,P)=>{ const rows=[]; for(let i=0;i<=85;i++){ const rc=refractCalc(i,P.n,'g2a'); rows.push([i,rc.tir?NaN:rc.r]); } return rows; }};
+    if(P.mode==='slab') return {xl:'入射角 i (°)',series:[['侧移 Δx (cm)','#22d3a6']],markers:(S,P)=>[{x:P.i,label:`i=${P.i}°`,color:'#ffd166'}],
+      staticData:(S,P)=>{ const rows=[]; for(let i=0;i<=85;i++){ const rc=refractCalc(i,P.n,'a2g'); rows.push([i,P.d*Math.sin((i-rc.r)*deg)/Math.cos(rc.r*deg)]); } return rows; }};
+    return {xl:'入射角 i (°)',series:[['折射角 r₁ (°)','#5c9dff']],markers:(S,P)=>[{x:P.i,label:`i=${P.i}°`,color:'#ffd166'}],
+      staticData:(S,P)=>{ const rows=[]; for(let i=0;i<=85;i++) rows.push([i,Math.asin(Math.sin(i*deg)/P.n)/deg]); return rows; }};
+  },
+  tmax:100
+};
+
+/* ===================== 12n. 光学：光导纤维与透明球 ===================== */
+MODELS.optics_sphere={
+  name:'光导纤维与透明球',cat:'光学',icon:'🔮',desc:'光导纤维全反射临界入射角（是否漏光）与透明玻璃球平行光偏折路径',
+  controls:[
+    {id:'mode',label:'模型类型',type:'select',choices:[['fiber','光导纤维（全反射传输）'],['sphere','透明玻璃球/圆柱']],value:'fiber'},
+    {id:'n1',label:'纤芯 / 球体折射率 n₁',unit:'',min:1.2,max:2.2,step:0.02,value:1.55},
+    {id:'n2',label:'包层折射率 n₂',unit:'',min:1.0,max:1.8,step:0.02,value:1.35,vis:P=>P.mode==='fiber'},
+    {id:'i0',label:'端面入射角 i₀',unit:'°',min:0,max:85,step:1,value:35,vis:P=>P.mode==='fiber'},
+    {id:'h',label:'平行光偏心距 h/R',unit:'',min:0.05,max:0.95,step:0.05,value:0.55,vis:P=>P.mode==='sphere'},
+    {id:'R',label:'球体半径 R',unit:'cm',min:1,max:3,step:0.2,value:2.0,vis:P=>P.mode==='sphere'},
+  ],
+  presets:[['光纤·完美全反射传输',{mode:'fiber',n1:1.55,n2:1.35,i0:35}],['光纤·入射角过大漏光!',{mode:'fiber',n1:1.55,n2:1.35,i0:70}],['透明球·平行光偏折',{mode:'sphere',n1:1.5,h:0.55,R:2.0}],['高折射率球大偏折',{mode:'sphere',n1:1.9,h:0.7,R:2.0}]],
+  theory:`<b>光导纤维</b>：要求纤芯折射率 <b>n₁ > 包层 n₂</b>，临界角 <b>sin C = n₂/n₁</b>。端面入射角须满足 <b>sin i₀ ≤ √(n₁²−n₂²)</b> 才不漏光！<br><b>透明球/圆柱</b>：距主轴 h 处平行光射入时 sin i = h/R，折射 sin r = sin i / n₁，总偏向角 <b>δ = 2(i − r)</b>。`,
+  init(P){ return {ph:0}; },
+  step(S,P,dt){ S.ph+=dt*2; },
+  draw(S,P){
+    const V=view(-5,5,-2.8,2.8,24); grid(V);
+    if(P.mode==='fiber'){
+      const n2=Math.min(P.n2,P.n1-0.02), r0=Math.asin(Math.sin(P.i0*deg)/P.n1), alpha=90-r0/deg, C=Math.asin(n2/P.n1)/deg;
+      const tir=alpha>=C;
+      const x0=V.X(-3.6), x1=V.X(4.2), yc=V.Y(0), ch=0.9*V.s, cl=1.5*V.s;
+      rect(x0,yc-cl,x1-x0,2*cl,'rgba(92,157,255,.10)','rgba(92,157,255,.35)');
+      rect(x0,yc-ch,x1-x0,2*ch,'rgba(34,211,166,.18)','#22d3a6');
+      txt(`纤芯 n₁=${P.n1}`,x0+10,yc+ch-10,'#7ef5d4',11); txt(`包层 n₂=${f(n2,2)}`,x0+10,yc-cl+14,'#9fb6ff',11);
+      // Incoming ray
+      line(x0-75,yc+Math.tan(P.i0*deg)*75,x0,yc,'#ffd166',2.6);
+      // Trace bounces
+      let cx=x0, cy=yc, dy=-1, slope=Math.tan(r0), pts=[[cx,cy]];
+      for(let b=0;b<10;b++){
+        const ty=dy<0?yc-ch:yc+ch, dist=Math.abs(ty-cy)/(slope||1e-4);
+        const nx=cx+dist;
+        if(nx>=x1){ pts.push([x1,cy+dy*(x1-cx)*slope]); break; }
+        pts.push([nx,ty]); cx=nx; cy=ty;
+        if(!tir){
+          const ext=Math.asin(clamp(P.n1*Math.sin(alpha*deg)/n2,-1,1));
+          const lk=Math.cos(ext)/Math.sin(ext||0.1);
+          line(nx,ty,nx+80,ty+dy*80*lk,'#ff6b7a',2.2,[5,4]);
+          txt('漏光!',nx+24,ty+dy*24,'#ff6b7a',12);
+          break;
+        }
+        dy=-dy;
+      }
+      ctx.save(); ctx.strokeStyle=tir?'#ffd166':'#ff9aa5'; ctx.lineWidth=2.5; ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.stroke(); ctx.restore();
+      txt(`侧壁入射角 α=${f(alpha,1)}°  临界角 C=${f(C,1)}°  |  ${tir?'★ 全反射导光':'⚠ 发生漏光 (α < C)'}`,20,80,tir?'#22d3a6':'#ff9aa5',12.5);
+    } else {
+      const ox=V.X(0), oy=V.Y(0), rp=P.R*V.s;
+      circ(ox,oy,rp,'rgba(120,180,255,.16)','#7f9cff',2.5);
+      line(ox-rp-90,oy,ox+rp+130,oy,'rgba(255,255,255,.16)',1,[4,5]);
+      const i=Math.asin(P.h), r=Math.asin(Math.sin(i)/P.n1), delta=2*(i-r);
+      const y1=oy-P.h*rp, x1=ox-Math.cos(i)*rp;
+      const th2=i-2*r, x2=ox+Math.cos(th2)*rp, y2=oy-Math.sin(th2)*rp;
+      line(ox-rp-90,y1,x1,y1,'#ffd166',2.6);
+      line(x1,y1,x2,y2,'#22d3a6',2.6);
+      line(x2,y2,x2+Math.cos(-delta)*150,y2-Math.sin(-delta)*150,'#ffd166',2.6);
+      line(ox,oy,x1,y1,'rgba(255,255,255,.28)',1,[3,4]); line(ox,oy,x2,y2,'rgba(255,255,255,.28)',1,[3,4]);
+      txt(`i = ${f(i/deg,1)}°   r = ${f(r/deg,1)}°   总偏向角 δ = 2(i−r) = ${f(delta/deg,1)}°`,20,80,'#ffd166',12.5);
+    }
+  },
+  info(S,P){
+    if(P.mode==='fiber'){
+      const n2=Math.min(P.n2,P.n1-0.02), r0=Math.asin(Math.sin(P.i0*deg)/P.n1)/deg, alpha=90-r0, C=Math.asin(n2/P.n1)/deg;
+      const na=Math.sqrt(Math.max(0,P.n1*P.n1-n2*n2)), imax=na<=1?Math.asin(na)/deg:90;
+      return [['端面入射角 i₀',P.i0+'°'],['侧壁入射角 α',f(alpha,1)+'°'],['临界角 C',f(C,1)+'°'],['最大允许 i₀',f(imax,1)+'°'],['状态',alpha>=C?'全反射导光':'发生漏光!']];
+    }
+    const i=Math.asin(P.h), r=Math.asin(Math.sin(i)/P.n1);
+    return [['入射角 i',f(i/deg,2)+'°'],['折射角 r',f(r/deg,2)+'°'],['总偏向角 δ',f(2*(i-r)/deg,2)+'°'],['弦长 2Rcosr',f(2*P.R*Math.cos(r),2)+' cm']];
+  },
+  graph:P=>P.mode==='fiber'
+    ?{xl:'端面入射角 i₀ (°)',series:[['侧壁角 α (°)','#22d3a6'],['临界角 C (°)','#ff6b7a']],markers:(S,P)=>[{x:P.i0,label:`i₀=${P.i0}°`,color:'#ffd166'}],
+      staticData:(S,P)=>{ const n2=Math.min(P.n2,P.n1-0.02), C=Math.asin(n2/P.n1)/deg, rows=[]; for(let i=0;i<=85;i++) rows.push([i,90-Math.asin(Math.sin(i*deg)/P.n1)/deg,C]); return rows; }}
+    :{xl:'偏心距 h/R',series:[['偏向角 δ (°)','#ffd166']],markers:(S,P)=>[{x:P.h,label:`${P.h}`,color:'#22d3a6'}],
+      staticData:(S,P)=>{ const rows=[]; for(let i=1;i<=95;i++){ const h=i/100, ii=Math.asin(h), rr=Math.asin(h/P.n1); rows.push([h,2*(ii-rr)/deg]); } return rows; }},
+  tmax:100
+};
+
+/* ===================== 12o. 光学：双缝干涉与单缝衍射 ===================== */
+MODELS.doubleslit={
+  name:'双缝干涉与单缝衍射',cat:'光学',icon:'🌈',desc:'杨氏双缝等间距条纹 Δx=Lλ/d、白光彩色条纹与单缝衍射中央宽亮纹对比',
+  controls:[
+    {id:'mode',label:'实验类型',type:'select',choices:[['ds','杨氏双缝干涉'],['ss','单缝衍射']],value:'ds'},
+    {id:'light',label:'光源类型',type:'select',choices:[['mono','单色光'],['white','白光（复色）']],value:'mono'},
+    {id:'lam',label:'波长 λ',unit:'nm',min:380,max:760,step:5,value:630,vis:P=>P.light==='mono'},
+    {id:'d',label:'双缝间距 d / 单缝宽 a',unit:'mm',min:0.1,max:1.5,step:0.05,value:0.5},
+    {id:'L',label:'缝到屏的距离 L',unit:'m',min:0.5,max:3.0,step:0.1,value:1.2},
+  ],
+  presets:[['双缝·红光 (650nm 条纹宽)',{mode:'ds',light:'mono',lam:650,d:0.5,L:1.2}],['双缝·紫光 (420nm 条纹窄)',{mode:'ds',light:'mono',lam:420,d:0.5,L:1.2}],['双缝·白光 (内紫外红!)',{mode:'ds',light:'white',d:0.5,L:1.2}],['增大缝距 d (条纹变密)',{mode:'ds',light:'mono',lam:630,d:1.0,L:1.2}],['单缝衍射 (中央宽亮)',{mode:'ss',light:'mono',lam:600,d:0.3,L:1.2}]],
+  theory:`<b>双缝干涉</b>：相邻亮纹（或暗纹）间距 <b>Δx = (L/d)·λ</b>（等间距）。<br><b>白光干涉</b>：中央为白色亮纹，两侧为彩色条纹，顺序为<b>内紫外红</b>。<br><b>单缝衍射</b>：中央亮纹<b>最宽最亮</b>（宽度 2Lλ/a），两侧条纹不等宽且迅速变暗。`,
+  init(P){ return {ph:0}; },
+  step(S,P,dt){ S.ph+=dt*2.4; },
+  draw(S,P){
+    const xSlit=W*0.18, xScr=W*0.60, cy=H*0.52, scrH=H*0.68, yMaxMm=6;
+    const isDs=P.mode==='ds', dxMm=P.L*P.lam*1e-3/P.d;
+    // Barrier
+    rect(xSlit-5,cy-scrH/2,10,scrH,'#2b3854');
+    if(isDs){
+      const sp=clamp(P.d*44,18,60);
+      rect(xSlit-6,cy-sp/2-5,12,10,'#090e18'); rect(xSlit-6,cy+sp/2-5,12,10,'#090e18');
+      for(const sy of [cy-sp/2,cy+sp/2]){
+        for(let r=(S.ph*28)%36;r<xScr-xSlit;r+=36){
+          ctx.save(); ctx.strokeStyle='rgba(127,216,255,.16)'; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(xSlit,sy,r,-0.9,0.9); ctx.stroke(); ctx.restore();
+        }
+      }
+      txt(`d=${P.d}mm`,xSlit-12,cy,'#9fb6ff',11,'right','middle');
+    } else {
+      rect(xSlit-6,cy-10,12,20,'#090e18');
+      txt(`a=${P.d}mm`,xSlit-12,cy,'#9fb6ff',11,'right','middle');
+    }
+    txt(`L = ${P.L} m`,(xSlit+xScr)/2,cy+scrH/2-12,C.muted,11.5,'center');
+    // Colorful fringe screen strip
+    const sw=56, cols=P.light==='white'?[420,460,500,540,580,620,660]:[P.lam];
+    for(let py=0;py<scrH;py+=2){
+      const yMm=yMaxMm*(1-2*py/scrH);
+      let rr=0,gg=0,bb=0;
+      for(const wl of cols){
+        const arg=Math.PI*P.d*yMm/(P.L*wl*1e-3);
+        const I=isDs?Math.pow(Math.cos(arg),2):(Math.abs(arg)<1e-6?1:Math.pow(Math.sin(arg)/arg,2));
+        const c=wlToRGB(wl); rr+=c.r*I; gg+=c.g*I; bb+=c.b*I;
+      }
+      const norm=P.light==='white'?2.5:1;
+      ctx.fillStyle=`rgb(${Math.min(255,Math.round(rr/norm))},${Math.min(255,Math.round(gg/norm))},${Math.min(255,Math.round(bb/norm))})`;
+      ctx.fillRect(xScr,cy-scrH/2+py,sw,2.5);
+    }
+    rect(xScr,cy-scrH/2,sw,scrH,null,'rgba(255,255,255,.35)');
+    txt('光屏',xScr+sw/2,cy-scrH/2-10,'#cfe0ff',11.5,'center');
+    if(isDs&&P.light==='mono'){
+      const bpx=dxMm/(2*yMaxMm)*scrH;
+      if(bpx>8&&bpx<scrH*0.5){ line(xScr+sw+12,cy,xScr+sw+12,cy+bpx,'#ffd166',2); txt(`Δx=${f(dxMm,2)}mm`,xScr+sw+20,cy+bpx/2,'#ffd166',11.5,'left','middle'); }
+    }
+    txt(isDs?`双缝干涉 · Δx = Lλ/d = ${f(dxMm,3)} mm`:'单缝衍射 · 中央亮纹宽度 = 2Lλ/a',20,80,'#ffd166',12.5);
+  },
+  info(S,P){
+    const dxMm=P.L*P.lam*1e-3/P.d;
+    return [['模式',P.mode==='ds'?'双缝干涉':'单缝衍射'],['光源',P.light==='white'?'白光':'λ = '+P.lam+' nm'],['缝距/缝宽',P.d+' mm'],['缝屏距 L',P.L+' m'],[P.mode==='ds'?'条纹间距 Δx':'中央亮纹宽',f(P.mode==='ds'?dxMm:2*dxMm,3)+' mm']];
+  },
+  graph:{xl:'屏位置 y (mm)',series:[['光强 I/I₀','#22d3a6']],
+    staticData:(S,P)=>{
+      const rows=[], isDs=P.mode==='ds';
+      for(let i=0;i<=180;i++){
+        const y=-6+12*i/180, wl=P.light==='white'?550:P.lam;
+        const arg=Math.PI*P.d*y/(P.L*wl*1e-3);
+        const I=isDs?Math.pow(Math.cos(arg),2):(Math.abs(arg)<1e-6?1:Math.pow(Math.sin(arg)/arg,2));
+        rows.push([y,I]);
+      }
+      return rows;
+    }},
+  tmax:100
+};
+
+/* ===================== 12p. 光学：薄膜干涉（劈尖/牛顿环/增透膜） ===================== */
+MODELS.thinfilm={
+  name:'薄膜干涉',cat:'光学',icon:'🫧',desc:'空气劈尖测平整度（凹陷弯曲）、牛顿环（中心暗斑）与增透膜最佳厚度 λ/(4n)',
+  controls:[
+    {id:'mode',label:'模型类型',type:'select',choices:[['wedge','空气劈尖干涉'],['newton','牛顿环'],['ar','增透膜（减反膜）']],value:'wedge'},
+    {id:'lam',label:'入射光波长 λ',unit:'nm',min:380,max:760,step:10,value:580},
+    {id:'n',label:'膜折射率 n',unit:'',min:1.0,max:1.8,step:0.02,value:1.0},
+    {id:'hmax',label:'劈尖最大厚 hmax',unit:'μm',min:0.5,max:4,step:0.1,value:1.8,vis:P=>P.mode==='wedge'},
+    {id:'defect',label:'下表面平整度',type:'select',choices:[['none','完全平整'],['dip','局部凹陷'],['bump','局部凸起']],value:'none',vis:P=>P.mode==='wedge'},
+    {id:'R',label:'透镜曲率半径 R',unit:'m',min:0.5,max:4,step:0.1,value:1.5,vis:P=>P.mode==='newton'},
+    {id:'dar',label:'增透膜厚度 d',unit:'nm',min:20,max:400,step:5,value:105,vis:P=>P.mode==='ar'},
+  ],
+  presets:[['空气劈尖·平整面',{mode:'wedge',lam:580,n:1.0,hmax:1.8,defect:'none'}],['劈尖测平整度 (凹陷弯曲!)',{mode:'wedge',lam:580,n:1.0,hmax:1.8,defect:'dip'}],['牛顿环 (中心暗斑)',{mode:'newton',lam:560,n:1.0,R:1.5}],['增透膜·最佳厚度 λ/(4n)',{mode:'ar',lam:560,n:1.38,dar:101}]],
+  theory:`<b>薄膜干涉</b>：前、后表面两束反射光叠加。<br><b>劈尖与牛顿环</b>：存在<b>半波损失</b>（光疏→光密反射附加 λ/2 光程差），故顶点/中心处 <b>h=0 为暗纹</b>！劈尖某处凹陷→等厚线<b>向劈尖顶脊弯曲</b>。<br><b>增透膜</b>（1 &lt; n膜 &lt; n玻璃）：上下界面均有半波损失，最小反射条件为 <b>d = λ / (4n膜)</b>（反射光相消）。`,
+  init(P){ return {ph:0}; },
+  step(S,P,dt){ S.ph+=dt*3; },
+  draw(S,P){
+    const rgb=wlToRGB(P.lam);
+    if(P.mode==='wedge'){
+      const x0=W*0.18, x1=W*0.82, w=x1-x0;
+      // Top cross-section
+      const yB=H*0.42;
+      line(x0,yB,x1,yB,'#7f9cff',3); line(x0,yB,x1,yB-46,'#ffd166',2.5);
+      txt('劈尖截面（光从上方垂直入射）',(x0+x1)/2,yB-58,C.muted,11.5,'center');
+      // Bottom top-down fringe view
+      const fy=H*0.50, fh=H*0.28;
+      for(let ix=0;ix<w;ix+=3){
+        const u=ix/w;
+        for(let iy=0;iy<fh;iy+=6){
+          const v=iy/fh-0.5;
+          let bump=0;
+          if(P.defect!=='none'){ const g=Math.exp(-((u-0.52)**2/0.008+(v)**2/0.05)); bump=(P.defect==='dip'?0.45:-0.45)*g; }
+          const hNm=(P.hmax*u+bump)*1000;
+          const I=Math.pow(Math.sin(2*Math.PI*P.n*hNm/P.lam),2);
+          ctx.fillStyle=`rgb(${Math.round(rgb.r*I)},${Math.round(rgb.g*I)},${Math.round(rgb.b*I)})`;
+          ctx.fillRect(x0+ix,fy+iy,3.5,6.5);
+        }
+      }
+      rect(x0,fy,w,fh,null,'rgba(255,255,255,.3)');
+      txt('俯视干涉条纹'+(P.defect==='dip'?'（凹陷→条纹向左侧顶脊弯曲!）':P.defect==='bump'?'（凸起→条纹向右弯曲!）':'（等间距直条纹）'),(x0+x1)/2,fy+fh+16,'#ffd166',11.5,'center');
+    } else if(P.mode==='newton'){
+      const cx=W*0.5, cy=H*0.52, Rpx=Math.min(W,H)*0.31;
+      for(let r=Rpx;r>0;r-=2.5){
+        const rMm=2.5*(r/Rpx), hNm=(rMm*rMm*1e-6/(2*P.R))*1e9;
+        const I=Math.pow(Math.sin(2*Math.PI*P.n*hNm/P.lam),2);
+        circ(cx,cy,r,`rgb(${Math.round(rgb.r*I)},${Math.round(rgb.g*I)},${Math.round(rgb.b*I)})`);
+      }
+      circ(cx,cy,Rpx,null,'rgba(255,255,255,.35)',1.5);
+      txt('牛顿环：中心暗斑，外圈越来越密',20,80,'#ffd166',12.5);
+    } else {
+      const yT=H*0.42, yB=H*0.54, dOpt=P.lam/(4*P.n), phDiff=4*Math.PI*P.n*P.dar/P.lam;
+      const ref=0.5*(1+Math.cos(phDiff));
+      rect(W*0.18,yT,W*0.64,yB-yT,'rgba(199,125,255,.22)','#c77dff');
+      rect(W*0.18,yB,W*0.64,H*0.18,'rgba(92,157,255,.16)','#5c9dff');
+      txt(`增透膜 n=${P.n}, d=${P.dar} nm（最佳 λ/4n=${f(dOpt,1)} nm）`,W*0.5,(yT+yB)/2,'#e4c7ff',12,'center','middle');
+      txt('玻璃基片 (n≈1.52)',W*0.5,yB+36,'#9fb6ff',12,'center');
+      // Two reflected waves summing
+      const wx0=W*0.24, ww=W*0.52, wy=H*0.26;
+      const p1=[], p2=[], psum=[];
+      for(let i=0;i<=100;i++){
+        const u=i/100, x=wx0+ww*u, a=u*4*Math.PI-S.ph;
+        p1.push([x,wy+16*Math.sin(a)]);
+        p2.push([x,wy+16*Math.sin(a+phDiff)]);
+        psum.push([x,wy+16*(Math.sin(a)+Math.sin(a+phDiff))*0.6]);
+      }
+      ctx.save();
+      ctx.strokeStyle='rgba(255,169,77,.65)'; ctx.lineWidth=1.5; ctx.beginPath(); p1.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p)); ctx.stroke();
+      ctx.strokeStyle='rgba(127,216,255,.65)'; ctx.lineWidth=1.5; ctx.beginPath(); p2.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p)); ctx.stroke();
+      ctx.strokeStyle=ref<0.1?'#22d3a6':'#ffd166'; ctx.lineWidth=2.8; ctx.beginPath(); psum.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p)); ctx.stroke();
+      ctx.restore();
+      txt(`相对反射强度：${f(ref*100,1)}%   ${ref<0.05?'★ 干涉相消，增透极佳！':''}`,20,80,ref<0.05?'#22d3a6':'#ffd166',12.5);
+    }
+  },
+  info(S,P){
+    if(P.mode==='ar'){ const dOpt=P.lam/(4*P.n), ref=0.5*(1+Math.cos(4*Math.PI*P.n*P.dar/P.lam)); return [['膜厚 d',P.dar+' nm'],['最佳厚度 λ/(4n)',f(dOpt,1)+' nm'],['相对反射率',f(ref*100,1)+'%'],['折射率 n',P.n]]; }
+    if(P.mode==='newton') return [['曲率半径 R',P.R+' m'],['波长 λ',P.lam+' nm'],['第1亮环半径',f(Math.sqrt(0.5*P.R*P.lam*1e-9/P.n)*1000,3)+' mm'],['中心状态','暗斑（半波损失）']];
+    return [['波长 λ',P.lam+' nm'],['折射率 n',P.n],['最大厚度',P.hmax+' μm'],['平整度',P.defect==='none'?'平整':P.defect==='dip'?'凹陷':'凸起']];
+  },
+  graph:P=>{
+    if(P.mode==='ar') return {xl:'膜厚 d (nm)',series:[['相对反射率 (%)','#ff6b7a']],markers:(S,P)=>[{x:P.dar,label:`d=${P.dar}`,color:'#ffd166'},{x:P.lam/(4*P.n),label:'λ/4n',color:'#22d3a6'}],
+      staticData:(S,P)=>{ const rows=[]; for(let d=0;d<=400;d+=4) rows.push([d,50*(1+Math.cos(4*Math.PI*P.n*d/P.lam))]); return rows; }};
+    if(P.mode==='newton') return {xl:'径向 r (mm)',series:[['光强 I/I₀','#22d3a6']],
+      staticData:(S,P)=>{ const rows=[]; for(let i=0;i<=180;i++){ const r=2.5*i/180, hNm=(r*r*1e-6/(2*P.R))*1e9; rows.push([r,Math.pow(Math.sin(2*Math.PI*P.n*hNm/P.lam),2)]); } return rows; }};
+    return {xl:'劈尖位置 x/L',series:[['光强 I/I₀','#ffd166']],
+      staticData:(S,P)=>{ const rows=[]; for(let i=0;i<=160;i++){ const u=i/160, hNm=P.hmax*u*1000; rows.push([u,Math.pow(Math.sin(2*Math.PI*P.n*hNm/P.lam),2)]); } return rows; }};
+  },
+  tmax:100
+};
+
 /* ===================== 13. 多模型自由组合实验室 ===================== */
 const CIR=['①','②','③','④','⑤','⑥','⑦','⑧'];
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -2596,6 +3336,8 @@ const SAMPLE_PROBLEMS=[
   ['回旋加速器','D形盒半径R=1.6m，磁感应强度B=1.5T，狭缝加速电压U=0.25V，带电粒子比荷q/m=1C/kg在回旋加速器中同步加速。'],
   ['线框穿磁场','正方形线框边长L=1.2m，电阻R=1Ω，质量m=0.4kg，以v0=5.5m/s竖直下落穿过宽度H=2.6m、B=2.2T的匀强磁场。'],
   ['远距离输电','发电厂输出功率P=100kW，电压U=250V，经升压比10倍的理想变压器升压后用R线=10Ω的输电线输送。'],
+  ['汽车恒加速启动','质量m=2000kg的汽车额定功率P=60kW，阻力f=2000N，以a=1.5m/s²恒定加速度启动。'],
+  ['半圆玻璃砖全反射','单色光从折射率n=1.5的半圆形玻璃砖圆心以入射角i=50°射向空气界面。'],
   ['电磁感应导体棒','水平导轨间距L=1m，总电阻R=1Ω，磁感应强度B=1T垂直导轨平面，导体棒ab质量m=0.5kg，在水平恒力F=2N作用下由静止开始运动。'],
 ];
 
@@ -2708,6 +3450,53 @@ function parsePhysicsProblem(rawText){
     const Dcm=pickNum(t,/D\s*=\s*([0-9.]+)\s*cm/i)||pickNum(t,/屏距(?:离)?(?:为)?\s*([0-9.]+)\s*cm/i)||pickNum(t,/D\s*=\s*([0-9.]+)\s*m(?![a-z])/i,100);
     if(U1!=null) params.U1=U1; if(U2!=null) params.U2=U2; if(Lcm!=null) params.L=Lcm; if(dcm!=null) params.d=dcm; if(Dcm!=null) params.D=Dcm;
     return sanitizePlan({mode:'single',modelKey:'efield',title:'电场加速与偏转（示波管）',summary:'识别为加速电场 + 偏转电场 + 荧光屏经典示波管模型。',params,notes});
+  }
+
+  // Optics & New Mechanics models (priority exact keywords)
+  if(/光导纤维|光纤|玻璃球/.test(t)){
+    const mode=/光纤|光导纤维/.test(t)?'fiber':'sphere';
+    const params={mode}; const n1=pickNum(t,/n1?\s*=\s*([0-9.]+)/i), n2=pickNum(t,/n2\s*=\s*([0-9.]+)/i), i0=pickNum(t,/i0?\s*=\s*([0-9.]+)/i);
+    if(n1!=null) params.n1=n1; if(n2!=null) params.n2=n2; if(i0!=null) params.i0=i0;
+    return sanitizePlan({mode:'single',modelKey:'optics_sphere',title:'光导纤维与透明球',summary:'识别为光导纤维全反射或透明球折射模型。',params,notes});
+  }
+  if(/双缝|单缝衍射|条纹间距/.test(t)){
+    const mode=/单缝/.test(t)?'ss':'ds';
+    const params={mode,light:/白光/.test(t)?'white':'mono'};
+    const lam=pickNum(t,/(?:λ|波长)\s*=?\s*([0-9.]+)\s*nm/i), d=pickNum(t,/d\s*=\s*([0-9.]+)\s*mm/i), L=pickNum(t,/L\s*=\s*([0-9.]+)\s*m/i);
+    if(lam!=null) params.lam=lam; if(d!=null) params.d=d; if(L!=null) params.L=L;
+    return sanitizePlan({mode:'single',modelKey:'doubleslit',title:'双缝干涉与单缝衍射',summary:'识别为波动光学干涉/衍射模型。',params,notes});
+  }
+  if(/劈尖|牛顿环|增透膜|薄膜干涉/.test(t)){
+    const mode=/牛顿环/.test(t)?'newton':/增透膜/.test(t)?'ar':'wedge';
+    return sanitizePlan({mode:'single',modelKey:'thinfilm',title:'薄膜干涉',summary:'识别为薄膜干涉（劈尖/牛顿环/增透膜）模型。',params:{mode},notes});
+  }
+  if(/玻璃砖|三棱镜|全反射|折射率|折射角/.test(t)){
+    const mode=/平行玻璃砖/.test(t)?'slab':/三棱镜|棱镜/.test(t)?'prism':'semi';
+    const params={mode,disp:/白光|复色|色散/.test(t)?'white':'mono'};
+    const n=pickNum(t,/n\s*=\s*([0-9.]+)/i), i=pickNum(t,/i\s*=\s*([0-9.]+)\s*°?/i)||pickNum(t,/入射角(?:为)?\s*([0-9.]+)/i);
+    if(n!=null) params.n=n; if(i!=null) params.i=i;
+    return sanitizePlan({mode:'single',modelKey:'refract',title:'折射、全反射与色散',summary:'识别为几何光学折射/全反射模型。',params,notes});
+  }
+  if(/阿特伍德|滑轮.*连接|连接体/.test(t)){
+    const mode=/推力|水平/.test(t)?'push':/桌面|桌边/.test(t)?'table':'atwood';
+    return sanitizePlan({mode:'single',modelKey:'atwood',title:'连接体与滑轮',summary:'识别为整体法与隔离法连接体模型。',params:{mode},notes});
+  }
+  if(/汽车.*启动|额定功率|恒定功率/.test(t)){
+    const mode=/恒定功率|恒功率/.test(t)?'const_p':'const_a';
+    const params={mode};
+    const m=pickNum(t,/m\s*=\s*([0-9.]+)\s*kg/i), Pr=pickNum(t,/P(?:额)?\s*=\s*([0-9.]+)\s*kW/i), fr=pickNum(t,/f\s*=\s*([0-9.]+)\s*N/i), a0=pickNum(t,/a0?\s*=\s*([0-9.]+)/i);
+    if(m!=null) params.m=m; if(Pr!=null) params.Pr=Pr; if(fr!=null) params.f=fr; if(a0!=null) params.a0=a0;
+    return sanitizePlan({mode:'single',modelKey:'carstart',title:'汽车启动模型',summary:'识别为机动车 P=Fv 启动模型。',params,notes});
+  }
+  if(/人船|子弹打木块|子弹.*木块|穿透木块/.test(t)){
+    const mode=/子弹/.test(t)?'bullet':'boat';
+    return sanitizePlan({mode:'single',modelKey:'manboat',title:'人船与子弹打木块',summary:'识别为水平动量守恒经典模型。',params:{mode},notes});
+  }
+  if(/机械波|横波|波源干涉|上下坡/.test(t)){
+    const mode=/干涉|双波源/.test(t)?'interf':'travel';
+    const lam=pickNum(t,/(?:λ|波长)\s*=?\s*([0-9.]+)/i), T=pickNum(t,/T\s*=\s*([0-9.]+)/i);
+    const params={mode}; if(lam!=null) params.lam=lam; if(T!=null) params.T=T;
+    return sanitizePlan({mode:'single',modelKey:'mechwave',title:'机械波与波的干涉',summary:'识别为机械波传播或双波源干涉模型。',params,notes});
   }
 
   // New single EM models (high-priority exact keywords)
@@ -2900,8 +3689,145 @@ function parsePhysicsProblem(rawText){
   return {ok:false,title:'未能确定具体模型',notes:['建议包含明确的物理模型关键词（如“斜面”“传送带”“平抛”“圆轨道”“加速电场”“磁场”“导轨”等），或使用视觉 AI 识题。']};
 }
 
+/* ===================== 实时同步公式库 ===================== */
+const MODEL_FORMULAS={
+  projectile:(S,P)=>[
+    ['水平','x = v₀cosθ · t',`x = ${f(S.x)} m  (vx=${f(S.vx)} m/s)`],
+    ['竖直','y = h + v₀sinθ·t − ½gt²',`y = ${f(S.y)} m  (vy=${f(S.vy)} m/s)`,true],
+    ['合速','v = √(vx² + vy²)',`v = ${f(Math.hypot(S.vx,S.vy))} m/s`],
+  ],
+  incline:(S,P)=>{
+    const up=S.v>1e-6, eq=up?'a = −g(sinθ + μcosθ)':'a = −g(sinθ − μcosθ)';
+    return [
+      ['动力学',eq,`a = ${f(S.a)} m/s²`,true],
+      ['摩擦','f = μmgcosθ',`N=${f(S.N)} N · f=${f(S.f)} N`],
+      ['生热','Q = |f| · s路程',`Q = ${f(S.Q)} J`],
+    ];
+  },
+  conveyor:(S,P)=>[
+    ['判向','f = −sgn(v−v带)·μmgcosθ',`${S.kind}`,true],
+    ['动力','a = F合 / m',`a = ${f(S.a)} m/s² · v=${f(S.v)} m/s`],
+    ['生热','Q = μmgcosθ · Δs相对',`Q = ${f(S.Q)} J`],
+  ],
+  plank:(S,P)=>[
+    ['状态',S.stick?'共速：a = (F−f₂)/(M+m)':'滑动：a₁=F₁/m , a₂=F₂/M',`a₁=${f(S.a1)} · a₂=${f(S.a2)} m/s²`,true],
+    ['动量','p = mv₁ + Mv₂',`p = ${f(P.m*S.v1+P.M*S.v2)} kg·m/s`],
+    ['生热','Q₁ = μ₁mg · Δx相对',`Q₁=${f(S.Q1)} J · Q₂=${f(S.Q2)} J`],
+  ],
+  circle:(S,P)=>{
+    const v=S.mode==='c'?Math.abs(S.w*P.R):Math.hypot(S.vx,S.vy);
+    return [
+      ['向心','T + mgcosφ = mv² / R',`T = ${f(S.T)} N`,true],
+      ['守恒','½mv₀² = ½mv² + mgR(1−cosφ)',`v = ${f(v)} m/s`],
+      ['临界',P.type==='rope'?'v₀ ≥ √(5gR)':'v₀ ≥ 2√(gR)',`vmin = ${f(Math.sqrt((P.type==='rope'?5:4)*P.g*P.R))} m/s`],
+    ];
+  },
+  osc:(S,P)=>P.type==='pend'
+    ?[['回复','a = −(g/L)sinθ',`θ=${f(S.x/deg,1)}° · v=${f(P.L*S.v)} m/s`,true],['周期','T = 2π√(L/g)',`T₀ = ${f(2*Math.PI*Math.sqrt(P.L/P.g),3)} s`]]
+    :[['回复','F = −kx , a = −kx/m',`F=${f(-P.k*S.x)} N · x=${f(S.x,3)} m`,true],['周期','T = 2π√(m/k)',`T = ${f(2*Math.PI*Math.sqrt(P.m/P.k),3)} s`]],
+  collision:(S,P)=>[
+    ['动量','m₁v₁ + m₂v₂ = m₁v₁\' + m₂v₂\'',`p = ${f(P.m1*S.v1+P.m2*S.v2)} kg·m/s`,true],
+    ['动能','Ek = ½m₁v₁² + ½m₂v₂²',`Ek = ${f(0.5*P.m1*S.v1*S.v1+0.5*P.m2*S.v2*S.v2)} J`],
+    ['恢复','e = (v₂\'−v₁\')/(v₁−v₂)',P.mode==='hit'?`e = ${P.e}`:`F弹 = ${f(S.F)} N`],
+  ],
+  orbit:(S)=>{
+    const el=orbEl(S);
+    return [
+      ['引力','GMm/r² = mv²/r',`v = ${f(el.v/1e3,2)} km/s`,true],
+      ['开三','a³/T² = GM/(4π²)',el.E<0?`T = ${fmtTime(el.T)}`:'逃逸轨道'],
+    ];
+  },
+  atwood:(S,P)=>P.mode==='push'
+    ?[['整体','a = (F−μ(m₁+m₂)g)/(m₁+m₂)',`a = ${f(S.a,3)} m/s²`,true],['隔离','N₁₂ = m₂F/(m₁+m₂)',`N₁₂ = ${f(S.N12,2)} N (与μ无关)`]]
+    :P.mode==='atwood'
+      ?[['整体','a = (m₁−m₂)g/(m₁+m₂)',`a = ${f(S.a,3)} m/s²`,true],['隔离','T = 2m₁m₂g/(m₁+m₂)',`T = ${f(S.T,2)} N`]]
+      :[['整体','a = (m₂g−μm₁g)/(m₁+m₂)',`a = ${f(S.a,3)} m/s²`,true],['隔离','T = m₂(g−a)',`T = ${f(S.T,2)} N`]],
+  carstart:(S,P)=>S.phase===1
+    ?[['阶段①','F = f + ma₀ , P = F·v',`P=${f(S.Pnow/1000,1)}/${P.Pr} kW`,true],['终态','vm = P额 / f',`vm = ${f(S.vm,1)} m/s`]]
+    :[['阶段②','F = P额/v , a = (F−f)/m',`F=${f(S.F,0)} N · a=${f(S.a,2)} m/s²`,true],['终态','vm = P额 / f',`vm = ${f(S.vm,1)} m/s`]],
+  manboat:(S,P)=>P.mode==='boat'
+    ?[['动量','m人·s人 = M船·s船',`${f(P.mp*S.sMan,1)} = ${f(P.Mboat*Math.abs(S.sBoat),1)} kg·m`,true],['几何','s人 + s船 = L有效',`s人=${f(S.sMan,2)}m · s船=${f(S.sBoat,2)}m`]]
+    :[['动量','mv₀ = (m+M)v共',`v₁=${f(S.v1,1)} · v₂=${f(S.v2,1)} m/s`,true],['生热','Q = f · Δs相对',`Q = ${f(S.Q,1)} J`]],
+  mechwave:(S,P)=>P.mode==='travel'
+    ?[['波速','v = λ / T = λf',`v = ${f(P.lam/P.T,2)} m/s`,true],['振动','y = A·sin(2π(t/T ∓ x/λ))',`yP=${f(S.yP,2)}m · vP=${f(S.vP,2)}m/s`]]
+    :[['程差','Δr = |r₁ − r₂|',`Δr = ${f(Math.abs(Math.hypot(P.px+P.d/2,P.py)-Math.hypot(P.px-P.d/2,P.py)),2)} m`,true],['条件',P.phase==='same'?'Δr=kλ 加强 / (k+½)λ 减弱':'反相：加强与减弱互换',`Δr/λ = ${f(Math.abs(Math.hypot(P.px+P.d/2,P.py)-Math.hypot(P.px-P.d/2,P.py))/P.lam,2)}`]],
+  pointcharge:(S,P)=>[
+    ['叠加','E = ΣkQ/r² , φ = ΣkQ/r',`E=${f(Math.hypot(S.Ex,S.Ey),1)} kV/m · φ=${f(S.phi,1)} kV`,true],
+    ['电势能','Ep = q₀·φ',`Ep = ${f((+P.q0)*S.phi,1)} arb`],
+  ],
+  capacitor:(S,P)=>[
+    [P.mode==='conn'?'U恒定':'Q恒定',P.mode==='conn'?'E = U / d':'E = 4πkQ/(εrS) (与d无关)',`E/E₀ = ${f(S.E/S.E0,3)}`,true],
+    ['电容','C = εrS/(4πkd) , φP = E·hP',`C/C₀=${f(S.Cratio,2)} · φP=${S.inP?f(S.phiP,1)+'V':'板外'}`],
+  ],
+  efield:(S,P)=>[
+    ['加速','qU₁ = ½mv₀²',`v₀ = ${f(S.v0,0)} m/s`],
+    ['偏转','y = U₂L²/(4dU₁)',`y=${f(Math.abs(0.5*S.ay*S.tin*S.tin)*100,2)} cm`,true],
+    ['偏角','tanθ = U₂L/(2dU₁)',`tanθ=${S.hit?'打板':f(Math.abs(S.ay*S.tin/S.v0),3)}`],
+  ],
+  eqgrav:(S,P)=>[
+    ['等效',"G' = mg + qE , g' = |G'|/m",`g'=${f(S.gp,2)} m/s² · α=${f(S.alpha/deg,1)}°`,true],
+    ['向心',"T + mg'cosψ = mv²/R",`T = ${f(S.T,2)} N`],
+  ],
+  bfield:(S,P)=>[
+    ['半径','qvB = mv²/r → r = mv/(qB)',`r = ${f(S.r,3)} m`,true],
+    ['周期','T = 2πm/(qB)',`T = ${f(S.T,3)} s`],
+  ],
+  composite:(S,P)=>[
+    ['受力','a = (q/m)(E + v×B) + g',`v = ${f(Math.hypot(S.vx,S.vy),2)} m/s`,true],
+    ['选择','v选 = |E / B|',P.B?`v选 = ${f(Math.abs(P.E/P.B),2)} m/s`:'B=0'],
+  ],
+  cyclotron:(S,P)=>[
+    ['同步','T电 = T磁 = 2πm/(qB)',`T = ${f(S.Tc,2)} s · 加速${S.nAcc}次`,true],
+    ['最大能','Ekm = q²B²R²/(2m) (与U无关)',`Ekm/m = ${f(0.5*(P.qm*P.B*P.R)**2,2)} J/kg`],
+  ],
+  hall:(S,P)=>[
+    ['平衡','qvB = qU/d → U = Bvd',`U=${f(S.U,2)}V / Bvd=${f(Math.abs(P.B)*P.v*P.d,2)}V`,true],
+    [P.mode==='flow'?'流量':'判别',P.mode==='flow'?'Q = πdU/(4B)':'电子向左→下高 · 空穴向右→上高',P.mode==='flow'?`Q=${f(Math.PI*P.d*S.U/(4*Math.max(Math.abs(P.B),1e-3)),2)} m³/s`:(P.mode==='hall_e'?'N型电子':'P型/离子')],
+  ],
+  induction:(S,P)=>{
+    const BL=P.B*P.L;
+    if(P.mode==='cap') return P.U0===0
+      ?[['含容充电','a = F/(m + CB²L²)',`a = ${f(S.a1,3)} m/s²`,true],['电流','I = CBL·a , Uc = BLv',`I=${f(S.I,2)}A · Uc=${f(S.Uc,2)}V`]]
+      :[['含容放电','vm = CBLU₀/(m + CB²L²)',`v=${f(S.v1,2)} / ${f(P.C*BL*P.U0/(P.m1+P.C*BL*BL),2)} m/s`,true],['电压','I = (Uc − BLv)/R',`Uc=${f(S.Uc,2)}V · I=${f(S.I,2)}A`]];
+    return [['法拉第','ε = BLv , F安 = B²L²v/R',`ε=${f(BL*S.v1,2)}V · F安=${f(Math.abs(S.FA),2)}N`,true],['电荷','q = ΔΦ/R = BLx/R',`q=${f(S.q,2)} C · Q=${f(S.Q,2)} J`]];
+  },
+  wireframe:(S,P)=>[
+    ['感应','ε = BL有效·v , I = ε/R',`${S.stage} · I=${f(S.I,2)} A`,true],
+    ['安培力','F安 = −B²L有效²v/R',`F安=${f(S.FA,2)} N · Q=${f(S.Q,2)} J`],
+  ],
+  acgen:(S,P)=>P.mode==='gen'
+    ?[['瞬时','e = NBSω·sin(ωt)',`e=${f(S.e,1)} V · Em=${f(P.N*P.B*P.S*P.w,1)} V`,true],['有效值','E = Em/√2 , Φ = BScosθ',`E=${f(P.N*P.B*P.S*P.w/Math.SQRT2,1)} V`]]
+    :[['线损','P损 = (P₀/U₂)²·R线',`P损=${f(Math.pow(P.P0*1000/(P.U0*P.k1),2)*P.Rline/1000,1)} kW`,true],['变压','U₁/U₂ = n₁/n₂',`U₂=${f(P.U0*P.k1,0)}V · η=${f(Math.max(0,1-Math.pow(P.P0*1000/(P.U0*P.k1),2)*P.Rline/(P.P0*1000))*100,1)}%`]],
+  refract:(S,P)=>{
+    const crit=Math.asin(1/P.n)/deg;
+    if(P.mode==='semi'){ const rc=refractCalc(P.i,P.n,'g2a'); return [['斯涅尔','n·sin i = sin r',rc.tir?'发生全反射!':`r = ${f(rc.r,1)}°`,true],['临界','sin C = 1 / n',`C = ${f(crit,1)}°`]]; }
+    if(P.mode==='slab'){ const rc=refractCalc(P.i,P.n,'a2g'); return [['斯涅尔','sin i = n·sin r',`r = ${f(rc.r,1)}°`,true],['侧移','Δx = d·sin(i−r)/cos r',`Δx = ${f(P.d*Math.sin((P.i-rc.r)*deg)/Math.cos(rc.r*deg),2)} cm`]]; }
+    return [['棱镜','n = sin i / sin r , sin C = 1/n',`C=${f(crit,1)}°`,true],['色散','n紫 > n红 → 紫光偏折最大',`A = ${P.apex}°`]];
+  },
+  optics_sphere:(S,P)=>P.mode==='fiber'
+    ?[['全反','sin C = n₂ / n₁',`C=${f(Math.asin(Math.min(P.n2,P.n1-0.02)/P.n1)/deg,1)}° · α=${f(90-Math.asin(Math.sin(P.i0*deg)/P.n1)/deg,1)}°`,true],['孔径','sin i₀ ≤ √(n₁²−n₂²)',Math.sin(P.i0*deg)<=Math.sqrt(Math.max(0,P.n1*P.n1-Math.min(P.n2,P.n1-0.02)**2))?'导光成功':'发生漏光!']]
+    :[['偏向','sin i = h/R , δ = 2(i−r)',`δ = ${f(2*(Math.asin(P.h)-Math.asin(P.h/P.n1))/deg,1)}°`,true]],
+  doubleslit:(S,P)=>[
+    [P.mode==='ds'?'条纹间距':'中央亮宽',P.mode==='ds'?'Δx = (L/d)·λ':'w中 = 2(L/a)·λ',`${f((P.mode==='ds'?1:2)*P.L*P.lam*1e-3/P.d,3)} mm`,true],
+    ['光强',P.mode==='ds'?'I = I₀cos²(πdy/Lλ)':'I = I₀(sinβ/β)²',P.light==='white'?'白光：内紫外红':`λ = ${P.lam} nm`],
+  ],
+  thinfilm:(S,P)=>P.mode==='ar'
+    ?[['增透','d = λ / (4n膜)',`最佳 d = ${f(P.lam/(4*P.n),1)} nm`,true],['反射','Δφ = 4πnd/λ',`当前 R=${f(50*(1+Math.cos(4*Math.PI*P.n*P.dar/P.lam)),1)}%`]]
+    :P.mode==='newton'
+      ?[['环半径','r_k = √(kRλ/n) , h=r²/2R',`第1亮环 ${f(Math.sqrt(0.5*P.R*P.lam*1e-9/P.n)*1000,2)} mm`,true],['半波','中心 h=0 → 暗斑',`λ = ${P.lam} nm`]]
+      :[['等厚','Δ = 2nh + λ/2',`hmax = ${P.hmax} μm`,true],['判平','凹陷 → 条纹向顶脊弯曲',P.defect==='none'?'平整':P.defect==='dip'?'凹陷':'凸起']],
+  combo:(S,P)=>{
+    if(S.domain==='mech'){
+      const cur=S.lays[S.idx], eqMap={incline:'a = g(±sinθ − μcosθ)',spring:'F弹 = kx , ½kx² → ½mv²',flat:'a = (F − μmg)/m',conveyor:'f = −sgn(v−v带)μmg',collision:"mv₁+mv₂=mv₁'+mv₂'",plank:'Q₁ = μ₁mg·Δx相对',loop:'N + mgcosφ = mv²/R',projectile:'x=vx·t , y=y₀−½gt²'};
+      return [[`${CIR[S.idx]} ${MECH_DEFS[cur.type].name}`,eqMap[cur.type]||'',`v=${f(Math.hypot(S.vx,S.vy))} m/s · Q=${f(S.Q)} J`,true]];
+    }
+    const cur=S.lays[S.zoneIdx], eqMap={acc:'qEx = ½mv²',deflect:'a = qEy/m (类平抛)',bfield:'r = mv/(qB)',circleB:'r = mv/(qB) 圆形场',cross:'v选 = |E / B|',drift:'匀速直线漂移'};
+    return [[`${CIR[S.zoneIdx]} ${EM_DEFS[cur.type].name}`,eqMap[cur.type]||'',`v=${f(Math.hypot(S.vx,S.vy))} m/s`,true]];
+  },
+};
+
 /* ===================== 框架 ===================== */
-const ORDER=['projectile','incline','conveyor','plank','circle','osc','collision','orbit','pointcharge','capacitor','efield','eqgrav','bfield','composite','cyclotron','hall','induction','wireframe','acgen'];
+const ORDER=['projectile','incline','conveyor','plank','atwood','carstart','manboat','circle','osc','mechwave','collision','orbit','pointcharge','capacitor','efield','eqgrav','bfield','composite','cyclotron','hall','induction','wireframe','acgen','refract','optics_sphere','doubleslit','thinfilm'];
 let M=null, curKey='', P={}, S=null, curGraph=null, hist=[], running=false, speed=1, lastTs=0, infoT=0;
 let comboState=defaultComboP(), activePresetIdx=-1, refImageUrl=null, modalImageUrl=null, currentPlan=null, camStream=null;
 const $=id=>document.getElementById(id);
@@ -2925,7 +3851,7 @@ function buildNav(){
   let cat='';
   for(const k of ORDER){
     const m=MODELS[k];
-    if(m.cat!==cat){ cat=m.cat; addCat(cat==='力学'?'◆ 力学':'◆ 电磁学'); }
+    if(m.cat!==cat){ cat=m.cat; addCat('◆ '+cat); }
     const it=document.createElement('div'); it.className='item'+(k===curKey?' active':'');
     it.innerHTML=`<span class="ic">${m.icon}</span><span>${m.name}</span>`; it.onclick=()=>selectModel(k); nav.appendChild(it);
   }
@@ -2995,6 +3921,12 @@ function renderInfo(){
   // Floating mini-HUD (first 4 non-section live metrics)
   const top=rows.filter(([k])=>!k.startsWith('§')).slice(0,4);
   $('miniHud').innerHTML=top.map(([k,v])=>`<div class="hud-pill"><span>${k.replace(/（.*）/,'')}</span><b>${v}</b></div>`).join('');
+  // Live synchronized Formula HUD
+  const ffn=MODEL_FORMULAS[curKey];
+  if(ffn){
+    const fl=ffn(S,P)||[];
+    $('formulaHud').innerHTML=fl.map(([tag,eq,val,act])=>`<div class="fm-row${act?' act':''}"><div class="fm-top"><span class="fm-tag">${tag}</span><span class="fm-eq">${eq}</span></div>${val?`<div class="fm-val">${val}</div>`:''}</div>`).join('');
+  } else $('formulaHud').innerHTML='';
 }
 function drawAll(force){
   if(!M||!S||!W) return;
@@ -3138,7 +4070,7 @@ async function callVisionAI(){
   saveAiCfg(); $('aiStatus').textContent='正在调用视觉 AI 解析题目，请稍候…';
   const sys=`你是高考物理建模助手。请将用户题目解析为严格JSON（不要markdown代码块以外的说明）。
 可选模式：
-1) {"mode":"single","modelKey":"projectile|incline|conveyor|plank|circle|osc|collision|orbit|pointcharge|capacitor|efield|eqgrav|bfield|composite|cyclotron|hall|induction|wireframe|acgen","title":"...","summary":"...","params":{...},"notes":["..."]}
+1) {"mode":"single","modelKey":"projectile|incline|conveyor|plank|atwood|carstart|manboat|circle|osc|mechwave|collision|orbit|pointcharge|capacitor|efield|eqgrav|bfield|composite|cyclotron|hall|induction|wireframe|acgen|refract|optics_sphere|doubleslit|thinfilm","title":"...","summary":"...","params":{...},"notes":["..."]}
 2) {"mode":"combo_mech","title":"...","summary":"...","combo":{"m":1,"v0":0,"g":9.8,"stages":[{"type":"incline|spring|flat|conveyor|collision|plank|loop|projectile",...}]},"notes":["..."]}
 3) {"mode":"combo_em","title":"...","summary":"...","combo":{"qm":1,"v0":0,"ang":0,"grav":false,"zones":[{"type":"acc|deflect|bfield|circleB|cross|drift",...}]},"notes":["..."]}
 incline字段:{dir:"down"|"up",theta,L,mu}; spring:{k,x0,mu}; flat:{L,mu,F}; conveyor:{L,vb,mu}; collision:{m2,v2,e,follow:"B"|"A"}; plank:{M,L,mu1,mu2,gap}; loop:{R,constr:"rope"|"rod"}; projectile:{h,k};
@@ -3169,6 +4101,10 @@ $('bToggleGraph').onclick=()=>{
   const collapsed=$('graphWrap').classList.toggle('collapsed');
   $('bToggleGraph').textContent=collapsed?'📈 显示图像':'📉 隐藏图像';
   fit();
+};
+$('bToggleFormula').onclick=()=>{
+  const hid=$('formulaHud').classList.toggle('hidden');
+  $('bToggleFormula').textContent=hid?'📐 显示公式':'📐 隐藏公式';
 };
 $('bGoCombo').onclick=()=>selectModel('combo');
 $('bPhoto').onclick=()=>openPhotoModal();
