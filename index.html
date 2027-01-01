@@ -179,7 +179,7 @@ textarea#probText{width:100%;height:112px;margin-top:8px;background:#0c1322;bord
   <div class="logo">⚛</div>
   <div>
     <h1>高考物理经典模型 · 交互演示实验室</h1>
-    <p>12 个经典模型 · 多过程/多场区自由组合 · 拍题/文本智能演示 · 实时受力与图像</p>
+    <p>19 个经典模型 · 多过程/多场区自由组合 · 拍题/文本智能演示 · 实时受力与图像</p>
   </div>
   <div class="hdr-actions">
     <button id="bGoCombo" class="btn-soft">🔗 多模型组合</button>
@@ -1069,12 +1069,14 @@ MODELS.composite={
 
 /* ===================== 12. 电磁感应导体棒 ===================== */
 MODELS.induction={
-  name:'电磁感应导体棒',cat:'电磁学',icon:'🔌',desc:'单棒（恒力/初速度/竖直下落）与双棒模型',
+  name:'电磁感应导体棒',cat:'电磁学',icon:'🔌',desc:'单棒（恒力/初速度/竖直/含容）与双棒模型',
   controls:[
-    {id:'mode',label:'模型',type:'select',choices:[['h','单棒 · 水平导轨（恒力 / 初速度）'],['v','单棒 · 竖直导轨（下落）'],['two','双棒 · 水平光滑导轨']],value:'h'},
+    {id:'mode',label:'模型',type:'select',choices:[['h','单棒 · 水平导轨（恒力 / 初速度）'],['v','单棒 · 竖直导轨（下落）'],['cap','单棒 · 含电容器（恒力匀加速 / 放电）'],['two','双棒 · 水平光滑导轨']],value:'h'},
     {id:'B',label:'磁感应强度 B',unit:'T',min:0.1,max:3,step:0.05,value:1},
     {id:'L',label:'导轨间距 L',unit:'m',min:0.2,max:2,step:0.05,value:1},
-    {id:'R',label:'回路总电阻 R',unit:'Ω',min:0.1,max:10,step:0.1,value:1},
+    {id:'R',label:'回路总电阻 R',unit:'Ω',min:0.1,max:10,step:0.1,value:1,vis:P=>P.mode!=='cap'||P.U0>0},
+    {id:'C',label:'电容 C',unit:'F',min:0.05,max:2,step:0.05,value:0.5,vis:P=>P.mode==='cap'},
+    {id:'U0',label:'电容初始电压 U₀',unit:'V',min:0,max:20,step:0.5,value:0,vis:P=>P.mode==='cap'},
     {id:'m1',label:'导体棒 ab 质量 m',unit:'kg',min:0.05,max:5,step:0.05,value:0.5},
     {id:'m2',label:'导体棒 cd 质量 m₂',unit:'kg',min:0.05,max:5,step:0.05,value:0.5,vis:P=>P.mode==='two'},
     {id:'F',label:'作用在 ab 上的水平恒力 F',unit:'N',min:0,max:20,step:0.1,value:2,vis:P=>P.mode!=='v'},
@@ -1082,10 +1084,11 @@ MODELS.induction={
     {id:'mu',label:'动摩擦因数 μ',unit:'',min:0,max:0.5,step:0.01,value:0,vis:P=>P.mode==='h'},
     {id:'gap',label:'两棒初始间距',unit:'m',min:0.5,max:30,step:0.5,value:6,vis:P=>P.mode==='two'},
   ],
-  presets:[['恒力拉动·收尾速度',{mode:'h',B:1,L:1,R:1,m1:0.5,F:2,v0:0,mu:0}],['给初速度·减速滑行',{mode:'h',B:1,L:1,R:1,m1:0.5,F:0,v0:6,mu:0}],['有摩擦的恒力拉动',{mode:'h',B:1,L:1,R:1,m1:0.5,F:3,v0:0,mu:0.2}],['竖直导轨下落',{mode:'v',B:1,L:1,R:1,m1:0.2,v0:0}],['双棒·动量守恒',{mode:'two',B:1,L:1,R:1,m1:0.5,m2:0.5,F:0,v0:6}],['双棒·恒力作用',{mode:'two',B:1,L:1,R:1,m1:0.5,m2:0.5,F:2,v0:0}]],
-  theory:`<b>基本关系</b>：ε=BLv，I=BLv/R，F安=BIL=B²L²v/R（阻碍相对运动）。<br><b>恒力拉动</b>：a=(F−μmg−B²L²v/R)/m，做加速度减小的加速，收尾 v<sub>m</sub>=(F−μmg)R/(B²L²)。<br><b>初速度滑行</b>：减速至停，由动量定理 BLq=mv₀ → q=mv₀/(BL)=BLx/R。<br><b>竖直下落</b>：收尾 v<sub>m</sub>=mgR/(B²L²)。<br><b>双棒无外力</b>：动量守恒 v共=m₁v₀/(m₁+m₂)，Q=ΔEk；有恒力时最终加速度相同 a=F/(m₁+m₂)，速度差恒定。<br><b>能量</b>：W<sub>F</sub>=ΔEk+Q+Q摩。`,
-  init(P){ const k=P.B*P.B*P.L*P.L/P.R, mu=P.mode==='two'?P.m1*P.m2/(P.m1+P.m2):P.m1, tau=mu/k;
-    return {x1:0,x2:P.mode==='two'?P.gap:0,v1:P.v0,v2:0,a1:0,a2:0,I:0,FA:0,Q:0,q:0,WF:0,Qf:0,dt:Math.min(0.001,tau/60),tau}; },
+  presets:[['恒力拉动·收尾速度',{mode:'h',B:1,L:1,R:1,m1:0.5,F:2,v0:0,mu:0}],['给初速度·减速滑行',{mode:'h',B:1,L:1,R:1,m1:0.5,F:0,v0:6,mu:0}],['含容·恒力匀加速',{mode:'cap',B:1,L:1,R:0.2,m1:0.5,C:0.5,F:2,U0:0,v0:0}],['含容·电容放电加速',{mode:'cap',B:1,L:1,R:0.2,m1:0.5,C:0.5,F:0,U0:10,v0:0}],['竖直导轨下落',{mode:'v',B:1,L:1,R:1,m1:0.2,v0:0}],['双棒·动量守恒',{mode:'two',B:1,L:1,R:1,m1:0.5,m2:0.5,F:0,v0:6}],['双棒·恒力作用',{mode:'two',B:1,L:1,R:1,m1:0.5,m2:0.5,F:2,v0:0}]],
+  theory:`<b>基本关系</b>：ε=BLv，I=BLv/R，F安=BIL=B²L²v/R（阻碍相对运动）。<br><b>恒力拉动</b>：a=(F−μmg−B²L²v/R)/m，收尾 v<sub>m</sub>=(F−μmg)R/(B²L²)。<br><b>含容导轨</b>：①无阻恒力充电时 I=CBL·a，推得 <b>a=F/(m+CB²L²)</b>（匀加速直线运动！）；②初始带电 U₀ 放电时由动量定理 BLq=mv<sub>m</sub>、q=C(U₀−BLv<sub>m</sub>)，得终速 <b>v<sub>m</sub>=CBLU₀/(m+CB²L²)</b>。<br><b>竖直下落</b>：收尾 v<sub>m</sub>=mgR/(B²L²)。<br><b>双棒无外力</b>：动量守恒 v共=m₁v₀/(m₁+m₂)，Q=ΔEk。<br><b>能量</b>：W<sub>F</sub>=ΔEk+Q+Q摩+½CU<sub>C</sub>²。`,
+  init(P){ const BL=P.B*P.L, k=BL*BL/Math.max(P.R,0.05), mu=P.mode==='two'?P.m1*P.m2/(P.m1+P.m2):P.m1, tau=mu/k;
+    const dt=(P.mode==='cap'&&P.U0>0)?Math.min(0.0005,Math.max(P.R,0.05)*P.C/40):Math.min(0.001,tau/60);
+    return {x1:0,x2:P.mode==='two'?P.gap:0,v1:P.v0,v2:0,a1:0,a2:0,I:0,FA:0,Uc:P.mode==='cap'?P.U0:0,Q:0,q:0,WF:0,Qf:0,dt,tau}; },
   tmax:40,
   step(S,P,dt){
     const BL=P.B*P.L;
@@ -1095,27 +1098,49 @@ MODELS.induction={
       else a=(P.F+FA-sgn(S.v1)*fm)/P.m1;
       let nv=S.v1+a*dt; if(Math.abs(S.v1)>=1e-9&&sgn(nv)!==sgn(S.v1)) nv=0;
       const vm=(S.v1+nv)/2; S.x1+=vm*dt; S.WF+=P.F*vm*dt; S.Qf+=fm*Math.abs(vm)*dt; S.v1=nv; S.a1=a; S.I=I; S.FA=FA;
+      S.Q+=I*I*P.R*dt; S.q+=Math.abs(I)*dt;
       if(S.v1===0&&a===0){ S.done=true; S.msg=P.F>0?'拉力不足以克服最大静摩擦，棒静止':'导体棒停止运动'; }
+    } else if(P.mode==='cap'){
+      if(P.U0===0){
+        const a=P.F/(P.m1+P.C*BL*BL), I=P.C*BL*a, FA=-BL*I;
+        S.v1+=a*dt; S.x1+=S.v1*dt; S.Uc=BL*S.v1; S.WF+=P.F*S.v1*dt; S.a1=a; S.I=I; S.FA=FA; S.q+=Math.abs(I)*dt;
+      } else {
+        const R=Math.max(P.R,0.05), I=(S.Uc-BL*S.v1)/R, FA=BL*I, a=(P.F+FA)/P.m1;
+        S.v1+=a*dt; S.x1+=S.v1*dt; S.Uc-=(I/P.C)*dt; S.WF+=P.F*S.v1*dt; S.a1=a; S.I=I; S.FA=FA;
+        S.Q+=I*I*R*dt; S.q+=Math.abs(I)*dt;
+      }
     } else if(P.mode==='v'){
       const I=BL*S.v1/P.R, FA=-BL*I, a=G0+FA/P.m1; S.v1+=a*dt; S.x1+=S.v1*dt; S.a1=a; S.I=I; S.FA=FA;
+      S.Q+=I*I*P.R*dt; S.q+=Math.abs(I)*dt;
     } else {
       const I=BL*(S.v1-S.v2)/P.R, F12=BL*I, a1=(P.F-F12)/P.m1, a2=F12/P.m2;
       S.v1+=a1*dt; S.v2+=a2*dt; S.x1+=S.v1*dt; S.x2+=S.v2*dt; S.WF+=P.F*S.v1*dt; S.a1=a1; S.a2=a2; S.I=I; S.FA=-F12;
+      S.Q+=I*I*P.R*dt; S.q+=Math.abs(I)*dt;
       if(S.x1>=S.x2-0.05){ S.done=true; S.msg='两棒相碰'; }
     }
-    S.Q+=S.I*S.I*P.R*dt; S.q+=Math.abs(S.I)*dt;
   },
   draw(S,P){
-    const L=P.L, BL=P.B*P.L, k2=BL*BL/P.R;
-    let vm=P.mode==='h'?(P.F>P.mu*P.m1*G0?(P.F-P.mu*P.m1*G0)/k2:0):P.mode==='v'?P.m1*G0/k2:P.v0;
+    const L=P.L, BL=P.B*P.L, k2=BL*BL/Math.max(P.R,0.05);
+    let vm=P.mode==='h'?(P.F>P.mu*P.m1*G0?(P.F-P.mu*P.m1*G0)/k2:0):P.mode==='v'?P.m1*G0/k2:P.mode==='cap'?Math.max(4,P.C*BL*P.U0/(P.m1+P.C*BL*BL)):P.v0;
     const vref=Math.max(P.v0,Math.min(vm,60),1), kv=55/vref;
     if(P.mode!=='v'){
-      const two=P.mode==='two', wv=Math.max(7,3.6*L,two?(S.x2-S.x1)+5:0), left=two?-2.5:-1.6, focus=two?(S.x1+S.x2)/2:S.x1+0.15*wv;
+      const two=P.mode==='two', isCap=P.mode==='cap', wv=Math.max(7,3.6*L,two?(S.x2-S.x1)+5:0), left=two?-2.5:-1.6, focus=two?(S.x1+S.x2)/2:S.x1+0.15*wv;
       const cx=Math.max(left+wv/2,focus), V=view(cx-wv/2,cx+wv/2,-L*1.15,L*1.15,20), yT=V.Y(L/2), yB=V.Y(-L/2);
       const xs=two?-20:V.X(-1);
       rect(Math.max(xs,0),yT,W,yB-yT,'rgba(92,157,255,.06)'); bsym(Math.max(xs,0),yT,W,yB,false,Math.max(26,L*V.s/3.2),V.X(0),yT);
       line(xs,yT,W,yT,'#c0c8da',3); line(xs,yB,W,yB,'#c0c8da',3);
-      if(!two&&xs>-40){ const cy=(yT+yB)/2, rh=Math.min(50,(yB-yT)*0.45); line(xs,yT,xs,cy-rh/2,'#c0c8da',3); line(xs,cy+rh/2,xs,yB,'#c0c8da',3); rect(xs-9,cy-rh/2,18,rh,'#2a3550','#ffd166'); txt('R',xs-16,cy,'#ffd166',14,'right','middle',true); if(Math.abs(S.I)>1e-6){ const s=sgn(S.I); arrow(xs+18,cy-14*s,xs+18,cy+14*s,'#ffd166','I',1.6); } }
+      if(!two&&xs>-40){
+        const cy=(yT+yB)/2;
+        if(isCap){
+          const g=8; line(xs,yT,xs,cy-g,'#c0c8da',3); line(xs,cy+g,xs,yB,'#c0c8da',3);
+          line(xs-18,cy-g,xs+18,cy-g,'#22d3a6',3.5); line(xs-18,cy+g,xs+18,cy+g,'#22d3a6',3.5);
+          txt('C',xs-26,cy,'#22d3a6',14,'right','middle',true);
+          txt(`Uc=${f(S.Uc,1)}V`,xs+26,cy,'#7ef5d4',11.5,'left','middle');
+        } else {
+          const rh=Math.min(50,(yB-yT)*0.45); line(xs,yT,xs,cy-rh/2,'#c0c8da',3); line(xs,cy+rh/2,xs,yB,'#c0c8da',3); rect(xs-9,cy-rh/2,18,rh,'#2a3550','#ffd166'); txt('R',xs-16,cy,'#ffd166',14,'right','middle',true);
+          if(Math.abs(S.I)>1e-6){ const s=sgn(S.I); arrow(xs+18,cy-14*s,xs+18,cy+14*s,'#ffd166','I',1.6); }
+        }
+      }
       const st=niceStep(wv,10); for(let x=Math.ceil(V.ix(0)/st)*st;x<=V.ix(W);x+=st){ line(V.X(x),yB+4,V.X(x),yB+10,'#6b7fa8',1.5); txt(tick(x)+'m',V.X(x),yB+24,C.muted,11,'center'); }
       const drawRod=(x,t,b,Icur,v,label)=>{ const X=V.X(x); line(X,yT-10,X,yB+10,'#ffcf5c',7); txt(t,X,yT-18,'#ffcf5c',13,'center',undefined,true); txt(b,X,yB+40,'#ffcf5c',13,'center',undefined,true);
         if(Math.abs(Icur)>1e-6){ const s=sgn(Icur); arrow(X+14,(yT+yB)/2+22*s,X+14,(yT+yB)/2-22*s,'#ffd166','I',1.8); }
@@ -1125,7 +1150,7 @@ MODELS.induction={
       if(P.F) arrow(X1,my+30,X1+P.F*kf,my+30,C.F,'F');
       if(Math.abs(S.FA)>1e-6) arrow(X1,my-30,X1+S.FA*kf,my-30,C.f,'F安');
       if(two){ drawRod(S.x2,'c','d',-S.I,S.v2,'v₂'); const X2=V.X(S.x2); if(Math.abs(S.FA)>1e-6) arrow(X2,my-30,X2-S.FA*kf,my-30,C.f,'F安'); }
-      txt('⊗ 磁场垂直纸面向里   ε = BLv'+(two?'（两棒反电动势相减）':''),20,80,'#9fb6ff',12);
+      txt('⊗ 磁场垂直纸面向里   '+(isCap?(P.U0>0?'含容放电加速：q=CΔU':'含容恒力匀加速：a=F/(m+CB²L²)'):'ε = BLv'+(two?'（两棒反电动势相减）':'')),20,80,'#9fb6ff',12);
     } else {
       const hv=Math.max(7,3.6*L), cy=Math.min(1.6-hv/2,-S.x1+0.15*hv), V=view(-L*1.2,L*1.2,cy-hv/2,cy+hv/2,20), xl=V.X(-L/2), xr=V.X(L/2), yR=V.Y(1);
       rect(xl,Math.max(V.Y(0.5),0),xr-xl,H,'rgba(92,157,255,.06)'); bsym(xl,Math.max(V.Y(0.5),0),xr,H,false,Math.max(26,L*V.s/3.2),xl,V.Y(0.5));
@@ -1140,20 +1165,675 @@ MODELS.induction={
       txt('⊗ 磁场垂直纸面向里',20,80,'#9fb6ff',12);
     }
   },
-  info(S,P){ const BL=P.B*P.L, k=BL*BL/P.R, rows=[['时间 t',f(S.t)+' s']];
+  info(S,P){ const BL=P.B*P.L, k=BL*BL/Math.max(P.R,0.05), rows=[['时间 t',f(S.t)+' s']];
     if(P.mode==='two'){ rows.push(['ab 速度 v₁',f(S.v1)+' m/s'],['cd 速度 v₂',f(S.v2)+' m/s'],['ab 加速度',f(S.a1)+' m/s²'],['cd 加速度',f(S.a2)+' m/s²'],['回路电动势 BL(v₁−v₂)',f(BL*(S.v1-S.v2))+' V'],['电流 I',f(S.I)+' A'],['安培力',f(Math.abs(S.FA))+' N'],['两棒间距',f(S.x2-S.x1)+' m'],['§理论',''],['系统总动量',f(P.m1*S.v1+P.m2*S.v2)+' kg·m/s']);
       if(P.F===0) rows.push(['共同速度 m₁v₀/(m₁+m₂)',f(P.m1*P.v0/(P.m1+P.m2))+' m/s'],['理论总焦耳热',f(.5*P.m1*P.v0*P.v0*P.m2/(P.m1+P.m2))+' J']);
       else rows.push(['最终共同加速度',f(P.F/(P.m1+P.m2))+' m/s²'],['最终速度差',f(P.F*P.m2*P.R/((P.m1+P.m2)*BL*BL))+' m/s']);
+    } else if(P.mode==='cap'){
+      const Ec=0.5*P.C*S.Uc*S.Uc, ath=P.F/(P.m1+P.C*BL*BL), vth=P.C*BL*P.U0/(P.m1+P.C*BL*BL);
+      rows.push(['速度 v',f(S.v1)+' m/s'],['加速度 a',f(S.a1)+' m/s²'],['电容电压 Uc',f(S.Uc)+' V'],['电流 I',f(S.I)+' A'],['安培力 F安',f(S.FA)+' N'],['位移 x',f(S.x1)+' m'],
+        ['§理论',''],[P.U0===0?'理论匀加速度 F/(m+CB²L²)':'放电终速 CBLU₀/(m+CB²L²)',f(P.U0===0?ath:vth,3)+(P.U0===0?' m/s²':' m/s')],
+        ['§能量',''],['电容储能 ½CUc²',f(Ec,3)+' J'],['棒动能 ½mv²',f(0.5*P.m1*S.v1*S.v1,3)+' J']);
     } else {
       rows.push(['速度 v',f(S.v1)+' m/s'],['加速度 a',f(S.a1)+' m/s²'],['感应电动势 ε=BLv',f(BL*S.v1)+' V'],['电流 I',f(S.I)+' A'],['安培力 F安',f(Math.abs(S.FA))+' N'],[P.mode==='v'?'下落高度':'位移 x',f(S.x1)+' m'],['§理论',''],['时间常数 τ=mR/(B²L²)',f(S.tau,3)+' s']);
       if(P.mode==='h'){ const fm=P.mu*P.m1*G0; rows.push(['收尾速度 (F−μmg)R/(B²L²)',P.F>fm?f((P.F-fm)/k)+' m/s':'—']); if(P.F===0&&P.mu===0) rows.push(['理论滑行距离 mv₀R/(B²L²)',f(P.m1*P.v0/k)+' m'],['理论电荷量 mv₀/(BL)',f(P.m1*P.v0/BL)+' C']); }
       else rows.push(['收尾速度 mgR/(B²L²)',f(P.m1*G0/k)+' m/s']);
     }
-    rows.push(['§能量',''],['通过电荷量 q',f(S.q,3)+' C'],['焦耳热 Q',f(S.Q,3)+' J']);
+    rows.push(['通过电荷量 q',f(S.q,3)+' C'],['焦耳热 Q',f(S.Q,3)+' J']);
     if(P.mode!=='v') rows.push(['恒力做功 W_F',f(S.WF,3)+' J']);
     if(P.mode==='h'&&P.mu>0) rows.push(['摩擦生热',f(S.Qf,3)+' J']);
     return rows; },
-  graph:P=>P.mode==='two'?{series:[['ab v₁ (m/s)',C.v,S=>S.v1],['cd v₂ (m/s)','#ffcf5c',S=>S.v2],['I (A)','#c77dff',S=>S.I]]}:{series:[['v (m/s)',C.v,S=>S.v1],['I (A)','#c77dff',S=>S.I],['a (m/s²)','#ffd166',S=>S.a1]]}
+  graph:P=>P.mode==='two'?{series:[['ab v₁ (m/s)',C.v,S=>S.v1],['cd v₂ (m/s)','#ffcf5c',S=>S.v2],['I (A)','#c77dff',S=>S.I]]}:P.mode==='cap'?{series:[['v (m/s)',C.v,S=>S.v1],['Uc (V)','#22d3a6',S=>S.Uc],['I (A)','#c77dff',S=>S.I]]}:{series:[['v (m/s)',C.v,S=>S.v1],['I (A)','#c77dff',S=>S.I],['a (m/s²)','#ffd166',S=>S.a1]]}
+};
+
+/* ===================== 12b. 点电荷电场与等势面 ===================== */
+function pcField(P,x,y){
+  const K=8.988, x1=-P.a, x2=P.a;
+  const dx1=x-x1, r1sq=dx1*dx1+y*y, r1=Math.sqrt(r1sq)||1e-6;
+  const dx2=x-x2, r2sq=dx2*dx2+y*y, r2=Math.sqrt(r2sq)||1e-6;
+  const Ex=K*(P.q1*dx1/(r1sq*r1)+P.q2*dx2/(r2sq*r2));
+  const Ey=K*(P.q1*y/(r1sq*r1)+P.q2*y/(r2sq*r2));
+  const phi=K*(P.q1/r1+P.q2/r2);
+  return [Ex,Ey,phi,r1,r2];
+}
+function traceFieldLines(P){
+  const lines=[], bx=5.2, by=3.8, nBase=12, ds=0.06;
+  const charges=[{x:-P.a,q:P.q1},{x:P.a,q:P.q2}];
+  const posCnt=charges.filter(c=>c.q>0).length;
+  for(const ch of charges){
+    if(Math.abs(ch.q)<1e-6) continue;
+    const isPos=ch.q>0;
+    if(!isPos&&posCnt>0&&Math.abs(P.q1+P.q2)<1e-3) continue; // Avoid duplicate opposing dipole lines
+    const dir=isPos?1:-1;
+    const count=Math.max(6,Math.round(nBase*Math.abs(ch.q)/Math.max(Math.abs(P.q1),Math.abs(P.q2),1)));
+    for(let i=0;i<count;i++){
+      const ang=(i+0.5)*2*Math.PI/count;
+      let x=ch.x+0.26*Math.cos(ang), y=0.26*Math.sin(ang);
+      const pts=[[x,y]];
+      for(let s=0;s<260;s++){
+        const [ex,ey,,r1,r2]=pcField(P,x,y); const e=Math.hypot(ex,ey); if(e<1e-3) break;
+        const k1x=dir*ex/e, k1y=dir*ey/e;
+        const [ex2,ey2]=pcField(P,x+k1x*ds*0.5,y+k1y*ds*0.5); const e2=Math.hypot(ex2,ey2)||1;
+        x+=dir*ex2/e2*ds; y+=dir*ey2/e2*ds; pts.push([x,y]);
+        if(Math.abs(x)>bx||Math.abs(y)>by) break;
+        if((x+P.a)**2+y*y<0.22**2||(x-P.a)**2+y*y<0.22**2) break;
+      }
+      if(pts.length>4) lines.push({pts,dir});
+    }
+  }
+  return lines;
+}
+function buildEquipSegments(P){
+  const x0=-4.6,x1=4.6,y0=-3.4,y1=3.4,nx=68,ny=50,dx=(x1-x0)/nx,dy=(y1-y0)/ny;
+  const grid=[];
+  for(let j=0;j<=ny;j++){
+    const row=[]; const y=y0+j*dy;
+    for(let i=0;i<=nx;i++){ const x=x0+i*dx; const [,,phi,r1,r2]=pcField(P,x,y); row.push((r1<0.12||r2<0.12)?NaN:phi); }
+    grid.push(row);
+  }
+  const levels=[-48,-30,-18,-10,-5,-2,0,2,5,10,18,30,48], segs=[];
+  const interp=(xa,ya,va,xb,yb,vb,lv)=>{ const t=(lv-va)/(vb-va||1e-12); return [xa+t*(xb-xa),ya+t*(yb-ya)]; };
+  for(const lv of levels){
+    const s=[];
+    for(let j=0;j<ny;j++){
+      for(let i=0;i<nx;i++){
+        const v0=grid[j][i],v1=grid[j][i+1],v2=grid[j+1][i+1],v3=grid[j+1][i];
+        if(!Number.isFinite(v0+v1+v2+v3)) continue;
+        const xa=x0+i*dx, xb=xa+dx, ya=y0+j*dy, yb=ya+dy;
+        const pts=[];
+        if((v0<lv)!==(v1<lv)) pts.push(interp(xa,ya,v0,xb,ya,v1,lv));
+        if((v1<lv)!==(v2<lv)) pts.push(interp(xb,ya,v1,xb,yb,v2,lv));
+        if((v2<lv)!==(v3<lv)) pts.push(interp(xb,yb,v2,xa,yb,v3,lv));
+        if((v3<lv)!==(v0<lv)) pts.push(interp(xa,yb,v3,xa,ya,v0,lv));
+        if(pts.length>=2) s.push([pts[0],pts[1]]);
+      }
+    }
+    if(s.length) segs.push({lv,s});
+  }
+  return segs;
+}
+MODELS.pointcharge={
+  name:'点电荷电场与等势面',cat:'电磁学',icon:'⊕',desc:'等量/不等量点电荷电场线、等势线分布与中垂线/连线 E、φ 图像',
+  controls:[
+    {id:'q1',label:'左电荷 q₁',unit:'μC',min:-5,max:5,step:0.5,value:2},
+    {id:'q2',label:'右电荷 q₂',unit:'μC',min:-5,max:5,step:0.5,value:-2},
+    {id:'a',label:'半间距 a（两电荷距 2a）',unit:'m',min:0.5,max:3,step:0.1,value:1.5},
+    {id:'q0',label:'试探电荷 q₀ 电性',type:'select',choices:[['1','正试探电荷 +q₀'],['-1','负试探电荷 −q₀']],value:'1'},
+    {id:'x0',label:'试探电荷初始 x₀',unit:'m',min:-4,max:4,step:0.1,value:0},
+    {id:'y0',label:'试探电荷初始 y₀',unit:'m',min:-3,max:3,step:0.1,value:1.2},
+    {id:'gmode',label:'图像内容',type:'select',choices:[['mid','中垂线 (x=0) 的 E、φ 分布'],['axis','连线 (y=0) 的 E、φ 分布'],['time','试探电荷能量随时间']],value:'mid'},
+    {id:'showEq',label:'显示等势线',type:'check',value:true,display:true},
+  ],
+  presets:[['等量异种电荷',{q1:2,q2:-2,a:1.5,q0:'1',x0:0,y0:1.2,gmode:'mid'}],['等量同种正电荷',{q1:2,q2:2,a:1.5,q0:'-1',x0:0,y0:1.6,gmode:'mid'}],['不等量异种 (4:−1)',{q1:4,q2:-1,a:1.5,q0:'1',x0:0,y0:1.0,gmode:'axis'}],['连线上释放试探电荷',{q1:2,q2:-2,a:1.5,q0:'1',x0:-0.5,y0:0,gmode:'time'}],['等量正电荷·中垂线往复',{q1:2,q2:2,a:1.5,q0:'-1',x0:0,y0:1.8,gmode:'time'}]],
+  theory:`<b>库仑定律与场强叠加</b>：E=kQ/r²，φ=kQ/r（矢量叠加用平行四边形，电势叠加直接代数相加）。<br><b>等量异种</b>：中垂线是 <b>φ=0 的等势线</b>，中点场强最小（相比连线）、中垂线上中点场强最大；连线上关于中点对称处 E 同向等大、φ 一正一负。<br><b>等量同种正电荷</b>：连线中点 <b>E=0</b>、φ 最低（相对连线）；中垂线上从 O 点向无穷远，E <b>先增大后减小</b>，φ 单调减小。<br><b>重要推论</b>：电场线与等势面处处垂直，且指向电势降低最快的方向。`,
+  init(P){
+    const fl=traceFieldLines(P), eq=buildEquipSegments(P), [Ex,Ey,phi]=pcField(P,P.x0,P.y0);
+    return {x:P.x0,y:P.y0,vx:0,vy:0,Ex,Ey,phi,fl,eq,trail:[[P.x0,P.y0]],bounds:[-4.6,4.6,-3.4,3.4]};
+  },
+  step(S,P,dt){
+    const q0=+P.q0, sc=0.22;
+    const acc=(x,y)=>{ const [ex,ey]=pcField(P,x,y); return [q0*ex*sc,q0*ey*sc]; };
+    rk4(S,dt,acc);
+    const [ex,ey,phi,r1,r2]=pcField(P,S.x,S.y); S.Ex=ex; S.Ey=ey; S.phi=phi;
+    addTrail(S.trail,S.x,S.y,0.05); if(S.trail.length>1600) S.trail.shift();
+    if(r1<0.26||r2<0.26){ S.done=true; S.msg='试探电荷抵达源电荷附近'; }
+    else if(Math.abs(S.x)>5.2||Math.abs(S.y)>4.0){ S.done=true; S.msg='试探电荷飞出视野'; }
+  },
+  draw(S,P){
+    const [a,b,c,d]=S.bounds, V=view(a,b,c,d,20); grid(V);
+    // Midline and axis guides
+    line(V.X(0),0,V.X(0),H,'rgba(255,255,255,.12)',1,[4,5]);
+    line(0,V.Y(0),W,V.Y(0),'rgba(255,255,255,.12)',1,[4,5]);
+    // Equipotentials
+    if(P.showEq){
+      ctx.save();
+      for(const grp of S.eq){
+        const isZero=grp.lv===0;
+        ctx.strokeStyle=isZero?'rgba(255,255,255,.55)':grp.lv>0?'rgba(255,107,122,.26)':'rgba(92,157,255,.28)';
+        ctx.lineWidth=isZero?1.6:1;
+        if(isZero) ctx.setLineDash([5,5]); else ctx.setLineDash([]);
+        ctx.beginPath();
+        for(const seg of grp.s){ ctx.moveTo(V.X(seg[0][0]),V.Y(seg[0][1])); ctx.lineTo(V.X(seg[1][0]),V.Y(seg[1][1])); }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // Field lines with arrows
+    for(const fl of S.fl){
+      poly(fl.pts,V,'rgba(255,209,102,.52)',1.35);
+      const mi=Math.min(fl.pts.length-2,Math.max(2,Math.floor(fl.pts.length*0.42)));
+      const p1=fl.pts[mi], p2=fl.pts[mi+1];
+      const X1=V.X(p1[0]),Y1=V.Y(p1[1]),X2=V.X(p2[0]),Y2=V.Y(p2[1]);
+      const ux=(X2-X1)*fl.dir, uy=(Y2-Y1)*fl.dir, L=Math.hypot(ux,uy)||1;
+      arrow(X1,Y1,X1+ux/L*11,Y1+uy/L*11,'#ffd166',null,1.5);
+    }
+    // Source charges
+    for(const [cx,q,lb] of [[-P.a,P.q1,'q₁'],[P.a,P.q2,'q₂']]){
+      if(Math.abs(q)<1e-6){ circ(V.X(cx),V.Y(0),5,null,'#8a96b3',1.5,[3,3]); continue; }
+      const r=14+2.2*Math.abs(q), pos=q>0;
+      circ(V.X(cx),V.Y(0),r+5,pos?'rgba(255,107,122,.22)':'rgba(92,157,255,.22)');
+      circ(V.X(cx),V.Y(0),r,pos?'#e05363':'#3d7ef0','#fff',1.6);
+      txt(pos?'+':'−',V.X(cx),V.Y(0)+1,'#fff',16,'center','middle',true);
+      txt(`${lb}=${q>0?'+':''}${q}μC`,V.X(cx),V.Y(0)+r+15,'#d9e2f5',11,'center');
+    }
+    // Test charge trail + ball + force vector
+    poly(S.trail,V,'#22d3a6',2);
+    const tx=V.X(S.x), ty=V.Y(S.y), E=Math.hypot(S.Ex,S.Ey);
+    if(E>1e-3){ const k=42/Math.max(E,10), q0=+P.q0; arrow(tx,ty,tx+q0*S.Ex*k,ty-q0*S.Ey*k,C.f,'F电',2); }
+    circ(tx,ty,7,+P.q0>0?'#ff9f43':'#22d3a6','#fff',1.5);
+    txt(+P.q0>0?'+':'−',tx,ty+0.5,'#08101c',11,'center','middle',true);
+    txt('虚线=等势线（白=0V · 红=正 · 蓝=负）   黄线=电场线',20,80,'#ffd166',12);
+  },
+  info(S,P){
+    const q0=+P.q0, E=Math.hypot(S.Ex,S.Ey), Ek=0.5*(S.vx*S.vx+S.vy*S.vy)/0.22, Ep=q0*S.phi;
+    return [['时间 t',f(S.t)+' s'],['试探位置 (x,y)',`(${f(S.x)}, ${f(S.y)}) m`],['该处场强 E',f(E)+' kV/m'],['该处电势 φ',f(S.phi)+' kV'],
+      ['§试探电荷',''],['电势能 q₀φ(归一)',f(Ep)+' arb'],['相对动能',f(Ek)+' arb'],['场强分量 Ex,Ey',`(${f(S.Ex,1)}, ${f(S.Ey,1)})`],
+      ['§中点(0,0)',''],['中点场强',f(Math.hypot(...pcField(P,0,0).slice(0,2)))+' kV/m'],['中点电势',f(pcField(P,0,0)[2])+' kV']];
+  },
+  graph:P=>{
+    if(P.gmode==='mid') return {xl:'y / m（中垂线 x=0）',series:[['E (kV/m)','#ffd166'], ['φ (kV)','#5c9dff']],
+      staticData:(S,P)=>{ const rows=[]; for(let i=0;i<=120;i++){ const y=-3+6*i/120; const [ex,ey,phi]=pcField(P,0,y); rows.push([y,Math.min(Math.hypot(ex,ey),80),clamp(phi,-80,80)]); } return rows; }};
+    if(P.gmode==='axis') return {xl:'x / m（连线 y=0）',series:[['Ex (kV/m)','#ffd166'], ['φ (kV)','#5c9dff']],
+      staticData:(S,P)=>{ const rows=[]; for(let i=0;i<=160;i++){ const x=-4+8*i/160; const [ex,,phi,r1,r2]=pcField(P,x,0); if(r1<0.25||r2<0.25) rows.push([x,NaN,NaN]); else rows.push([x,clamp(ex,-80,80),clamp(phi,-80,80)]); } return rows; }};
+    return {series:[['相对动能',C.v,S=>0.5*(S.vx*S.vx+S.vy*S.vy)/0.22],['电势能 q₀φ','#c77dff',(S,P)=>(+P.q0)*S.phi]]};
+  },
+  tmax:25
+};
+
+/* ===================== 12c. 电容器动态分析与液滴 ===================== */
+function capCalc(P){
+  const d0=2, U0=P.U0, E0=U0/(d0/100);
+  const Cratio=P.er*(P.S/100)*(d0/P.d);
+  let U,Qratio,E;
+  if(P.mode==='conn'){ U=U0; Qratio=Cratio; E=U0/(P.d/100); }
+  else { Qratio=1; U=U0/Cratio; E=E0/(P.er*(P.S/100)); }
+  const yBot=P.move==='top'?-d0/2:d0/2-P.d;
+  const yTop=yBot+P.d;
+  const yP=-d0/2+(P.ppos/100)*d0;
+  const inP=(yP>=yBot&&yP<=yTop);
+  const phiP=inP?E*(yP-yBot)/100:NaN;
+  return {d0,E0,Cratio,Qratio,U,E,yBot,yTop,yP,inP,phiP,a:G0*(E/E0-1)};
+}
+MODELS.capacitor={
+  name:'电容器动态分析与液滴',cat:'电磁学',icon:'🔋',desc:'接电源(U不变) vs 断电源(Q不变)：改 d/S/εr 观察场强、P点电势与液滴升降',
+  controls:[
+    {id:'mode',label:'电源连接状态',type:'select',choices:[['conn','接电源（U 恒定）'],['disc','断开电源（Q 恒定）']],value:'conn'},
+    {id:'U0',label:'初始/电源电压 U₀',unit:'V',min:50,max:500,step:10,value:200},
+    {id:'d',label:'当前板距 d（基准 2.0 cm）',unit:'cm',min:0.8,max:5,step:0.1,value:2},
+    {id:'S',label:'正对面积比例 S/S₀',unit:'%',min:30,max:100,step:5,value:100},
+    {id:'er',label:'电介质介电常数 εr',unit:'',min:1,max:5,step:0.2,value:1},
+    {id:'move',label:'改变板距时移动',type:'select',choices:[['top','移动上极板（下板接地）'],['bot','移动下极板（下板接地）']],value:'top'},
+    {id:'ppos',label:'固定点 P 初始高度占比',unit:'%',min:15,max:85,step:5,value:50},
+  ],
+  presets:[['初始平衡态 (qE=mg)',{mode:'conn',d:2,S:100,er:1,move:'top'}],['接电源·减小板距d (上浮)',{mode:'conn',d:1.3,S:100,er:1,move:'top'}],['断电源·改变板距d (E不变仍静止!)',{mode:'disc',d:3.5,S:100,er:1,move:'top'}],['断电源·插入电介质 (下落)',{mode:'disc',d:2,S:100,er:2,move:'top'}],['断电源·错开极板S减小 (上浮)',{mode:'disc',d:2,S:60,er:1,move:'top'}],['接电源·下移下板(P电势变高)',{mode:'conn',d:3.2,S:100,er:1,move:'bot'}]],
+  theory:`<b>两大黄金法则</b>：<br>① <b>始终接电源</b>：U 不变，C=εrS/(4πkd)，Q=CU，<b>E=U/d</b>。<br>② <b>充电后断开电源</b>：Q 不变，U=Q/C，<b>E=4πkQ/(εrS)——与板距 d 无关！</b><br><b>液滴平衡</b>：基准态 (d=2cm, S=100%, εr=1) 时 qE₀=mg；改参后若 E>E₀ 上浮、E<E₀ 下落、E=E₀ 仍静止。<br><b>P 点电势</b>：下极板接地(φ=0)，固定点 P 的电势 φ<sub>P</sub>=E·h<sub>P</sub>（h<sub>P</sub> 为 P 到下极板的距离）。`,
+  init(P){ const cc=capCalc(P); return {y:0,v:0,...cc}; },
+  step(S,P,dt){
+    const cc=capCalc(P); Object.assign(S,cc);
+    const a_cm=cc.a*100; // cm/s^2 for visual scale matching cm coordinates
+    S.v+=cc.a*dt; S.y+=(S.v*100)*dt*0.04; // slowed gracefully so oil drop motion is easy to observe
+    if(S.y>=cc.yTop-0.12){ S.y=cc.yTop-0.12; S.done=true; S.msg='液滴触及上极板'; }
+    else if(S.y<=cc.yBot+0.12){ S.y=cc.yBot+0.12; S.done=true; S.msg='液滴触及下极板'; }
+  },
+  draw(S,P){
+    const V=view(-6,6,-3.6,3.6,24); grid(V,'cm');
+    const pw=5.0, off=(1-P.S/100)*pw, xL0=-pw/2, xR0=pw/2;
+    const tx0=V.X(xL0+off), tx1=V.X(xR0+off), bx0=V.X(xL0), bx1=V.X(xR0);
+    const yt=V.Y(S.yTop), yb=V.Y(S.yBot);
+    // Dielectric slab
+    if(P.er>1.01){
+      const sx0=Math.max(tx0,bx0), sx1=Math.min(tx1,bx1);
+      rect(sx0,yt,Math.max(0,sx1-sx0),yb-yt,'rgba(199,125,255,.22)','rgba(199,125,255,.55)');
+      txt(`εr = ${P.er}`,(sx0+sx1)/2,yt+16,'#e4c7ff',12,'center');
+    }
+    // Electric field arrows in overlap
+    const ox0=Math.max(tx0,bx0), ox1=Math.min(tx1,bx1);
+    if(ox1>ox0+20){ ctx.save(); ctx.beginPath(); ctx.rect(ox0,yt,ox1-ox0,yb-yt); ctx.clip(); earrows(ox0,yt,ox1,yb,'v',false,Math.max(36,(yb-yt)/2.2)); ctx.restore(); }
+    // Plates
+    rect(tx0,yt-9,tx1-tx0,9,'#ff6b7a','#fff'); txt('+',tx0-12,yt-4,'#ff9aa5',16,'center','middle',true);
+    rect(bx0,yb,bx1-bx0,9,'#5c9dff','#fff'); txt('−',bx0-12,yb+4,'#9cc4ff',16,'center','middle',true);
+    // Ground symbol on lower plate
+    const gx=bx1+22; line(bx1,yb+4,gx,yb+4,'#9fb3d9',2); line(gx,yb+4,gx,yb+24,'#9fb3d9',2);
+    line(gx-12,yb+24,gx+12,yb+24,'#9fb3d9',2); line(gx-8,yb+29,gx+8,yb+29,'#9fb3d9',1.8); line(gx-4,yb+34,gx+4,yb+34,'#9fb3d9',1.5);
+    txt('接地 φ=0',gx+18,yb+28,C.muted,11);
+    // Battery & Switch on left
+    const lx=V.X(-4.6), my=(yt+yb)/2;
+    line(lx,yt-4,tx0,yt-4,'#c0c8da',2); line(lx,yb+4,bx0,yb+4,'#c0c8da',2);
+    line(lx,yt-4,lx,my-18,'#c0c8da',2); line(lx,my+18,lx,yb+4,'#c0c8da',2);
+    line(lx-14,my-12,lx+14,my-12,'#ffd166',3); line(lx-7,my-5,lx+7,my-5,'#ffd166',3);
+    txt(`U₀=${P.U0}V`,lx-18,my-8,'#ffd166',12,'right','middle');
+    // Switch S
+    const sx=lx, sy1=my+18, sy2=my+38; circ(sx,sy1,3,'#fff'); circ(sx,sy2,3,'#fff');
+    if(P.mode==='conn'){ line(sx,sy1,sx,sy2,'#22d3a6',3); txt('S闭合',sx-12,my+28,'#22d3a6',11,'right','middle'); }
+    else { line(sx,sy1,sx+15,sy2-4,'#ff6b7a',3); txt('S断开',sx-12,my+28,'#ff9aa5',11,'right','middle'); }
+    // Test point P
+    const px=V.X(1.3), py=V.Y(S.yP);
+    circ(px,py,4,'#ffd166'); txt(`P (${S.inP?'φ='+f(S.phiP,1)+'V':'板外'})`,px+9,py,'#ffd166',11.5,'left','middle');
+    // Oil drop
+    const ox=V.X(-0.3), oy=V.Y(S.y);
+    circ(ox,oy,10,'#22d3a6','#fff',1.5); txt('−q',ox,oy+0.5,'#08101c',10,'center','middle',true);
+    const kq=46*clamp(S.E/S.E0,0.15,2.2);
+    arrow(ox,oy-10,ox,oy-10-kq,'#ffa94d','qE');
+    arrow(ox,oy+10,ox,oy+10+46,C.G,'mg');
+    // State banner
+    const st=Math.abs(S.a)<1e-6?'平衡静止 (E = E₀)':S.a>0?'向上加速 (E > E₀)':'向下加速 (E < E₀)';
+    txt(`${P.mode==='conn'?'接电源 · U 恒定':'断电源 · Q 恒定'}   |   ${st}`,20,80,Math.abs(S.a)<1e-6?'#22d3a6':'#ffd166',13);
+  },
+  info(S,P){ return [
+    ['时间 t',f(S.t)+' s'],['电容 C/C₀',f(S.Cratio,3)+' 倍'],['电压 U',f(S.U,1)+' V'],['电荷量 Q/Q₀',f(S.Qratio,3)+' 倍'],
+    ['板间场强 E',f(S.E,0)+' V/m'],['相对场强 E/E₀',f(S.E/S.E0,3)+' 倍'],['液滴加速度 a',f(S.a,2)+' m/s²'],['液滴状态',Math.abs(S.a)<1e-6?'静止平衡':S.a>0?'向上加速':'向下加速'],
+    ['§P点电势（下板接地）',''],['P 点高度占比',P.ppos+'%'],['P 点电势 φP',S.inP?f(S.phiP,1)+' V':'在极板外'],
+    ['§说明',''],['断开电源改 d',P.mode==='disc'?'E 与 d 无关（恒定）':'接电源时 E=U/d']]; },
+  graph:{series:[['液滴位移 Δy (cm)','#22d3a6',S=>S.y],['速度 v (m/s)','#ffd166',S=>S.v]]},
+  tmax:20
+};
+
+/* ===================== 12d. 等效重力场圆周与单摆 ===================== */
+MODELS.eqgrav={
+  name:'等效重力场',cat:'电磁学',icon:'🧭',desc:'重力 + 匀强电场合成等效重力 G\'：寻找等效最低/最高点与临界脱离',
+  controls:[
+    {id:'type',label:'约束类型',type:'select',choices:[['rope','轻绳 / 圆轨道内侧'],['rod','轻杆 / 圆管'],['pend','等效单摆']],value:'rope'},
+    {id:'ratio',label:'电场力与重力比 qE/mg',unit:'',min:0,max:3,step:0.1,value:1},
+    {id:'eang',label:'电场力方向（0°=+x，90°=+y）',unit:'°',min:-180,max:180,step:5,value:0},
+    {id:'R',label:'半径 / 摆长 R',unit:'m',min:0.4,max:3,step:0.1,value:1},
+    {id:'v0',label:'等效最低点初速度 v₀',unit:'m/s',min:0,max:20,step:0.1,value:8.5,vis:P=>P.type!=='pend'},
+    {id:'th0',label:'相对等效最低点初始摆角',unit:'°',min:2,max:85,step:1,value:25,vis:P=>P.type==='pend'},
+    {id:'m',label:'小球质量 m',unit:'kg',min:0.1,max:5,step:0.1,value:0.5},
+    {id:'forces',label:'显示力矢量',type:'check',value:true,display:true},
+  ],
+  presets:[['水平电场 qE=mg (偏转45°)',{type:'rope',ratio:1,eang:0,R:1,v0:8.5}],['水平电场·中途脱离',{type:'rope',ratio:1,eang:0,R:1,v0:7.0}],['竖直向上电场(视失重)',{type:'rope',ratio:0.6,eang:90,R:1,v0:5.0}],['竖直向下电场(视超重)',{type:'rope',ratio:1,eang:-90,R:1,v0:10.5}],['等效单摆小角振动',{type:'pend',ratio:1,eang:0,R:1,th0:25}]],
+  theory:`<b>等效思想</b>：把重力 <b>mg</b> 与恒定电场力 <b>qE</b> 合成<b>等效重力 G'=mg+qE</b>，等效重力加速度 g'=|G'|/m。<br><b>关键位置</b>：沿 G' 方向为<b>等效最低点</b>（速度最大、拉力最大）；反方向为<b>等效最高点</b>（临界速度最小）。<br><b>临界条件</b>：轻绳/内轨模型等效最低点最小速度 v₀=√(5g'R)；轻杆/圆管为 2√(g'R)；等效单摆小角度周期 T=2π√(R/g')。`,
+  init(P){
+    const m=P.m, qE=P.ratio*m*G0, er=P.eang*deg, Gx=qE*Math.cos(er), Gy=-m*G0+qE*Math.sin(er);
+    const gp=Math.hypot(Gx,Gy)/m, alpha=Math.atan2(Gx,-Gy);
+    const psi=P.type==='pend'?P.th0*deg:0, w=P.type==='pend'?0:P.v0/P.R;
+    const x=P.R*Math.sin(alpha+psi), y=-P.R*Math.cos(alpha+psi);
+    return {mode:'c',psi,w,x,y,vx:w*P.R*Math.cos(alpha+psi),vy:w*P.R*Math.sin(alpha+psi),T:m*w*w*P.R+m*gp*Math.cos(psi),Gx,Gy,gp,alpha,trail:[[x,y]],leave:null,ft:0};
+  },
+  step(S,P,dt){
+    const R=P.R, m=P.m;
+    if(S.mode==='c'){
+      const fn=ps=>-(S.gp/R)*Math.sin(ps), p=S.psi, w=S.w;
+      const k1p=w,k1w=fn(p), k2p=w+k1w*dt/2,k2w=fn(p+k1p*dt/2), k3p=w+k2w*dt/2,k3w=fn(p+k2p*dt/2), k4p=w+k3w*dt,k4w=fn(p+k3p*dt);
+      S.psi=p+dt/6*(k1p+2*k2p+2*k3p+k4p); S.w=w+dt/6*(k1w+2*k2w+2*k3w+k4w);
+      const v=S.w*R; S.T=m*v*v/R+m*S.gp*Math.cos(S.psi);
+      S.x=R*Math.sin(S.alpha+S.psi); S.y=-R*Math.cos(S.alpha+S.psi);
+      S.vx=v*Math.cos(S.alpha+S.psi); S.vy=v*Math.sin(S.alpha+S.psi);
+      if(P.type==='rope'&&S.gp>1e-6&&S.T<-1e-4*m*S.gp){ S.mode='f'; S.T=0; S.ft=0; S.leave=[S.x,S.y]; S.msg='等效张力归零，小球脱离圆周'; }
+    } else {
+      S.vx+=(S.Gx/m)*dt; S.vy+=(S.Gy/m)*dt; S.x+=S.vx*dt; S.y+=S.vy*dt; S.ft+=dt; S.T=0;
+      if(S.ft>0.02&&Math.hypot(S.x,S.y)>=R){ S.done=true; S.msg='绳子重新绷紧，演示结束'; }
+    }
+    addTrail(S.trail,S.x,S.y,R/80); if(S.trail.length>2400) S.trail.shift();
+  },
+  draw(S,P){
+    const R=P.R, V=view(-1.6*R,1.6*R,-1.45*R,1.55*R,24); grid(V);
+    // Background angled E arrows
+    if(P.ratio>0.01){
+      const er=P.eang*deg, ux=Math.cos(er), uy=-Math.sin(er);
+      for(let x=60;x<W;x+=80) for(let y=80;y<H-20;y+=80){ arrow(x-ux*12,y-uy*12,x+ux*12,y+uy*12,'rgba(255,169,77,.28)',null,1.3); }
+    }
+    const ox=V.X(0), oy=V.Y(0), rp=R*V.s;
+    if(P.type==='rod'){ circ(ox,oy,rp,null,'#27324b',12); circ(ox,oy,rp-6,null,'#56678f',1.2); circ(ox,oy,rp+6,null,'#56678f',1.2); }
+    else circ(ox,oy,rp,null,'rgba(255,255,255,.26)',1.5,[5,6]);
+    // Equivalent vertical axis
+    if(S.gp>1e-5){
+      const lx=V.X(R*Math.sin(S.alpha)), ly=V.Y(-R*Math.cos(S.alpha));
+      const hx=V.X(-R*Math.sin(S.alpha)), hy=V.Y(R*Math.cos(S.alpha));
+      line(lx,ly,hx,hy,'rgba(199,125,255,.55)',1.4,[5,5]);
+      circ(lx,ly,4,'#22d3a6'); txt('等效最低点',lx+(lx>=ox?10:-10),ly+(ly>=oy?14:-10),'#22d3a6',11.5,lx>=ox?'left':'right');
+      circ(hx,hy,4,'#ffd166'); txt('等效最高点',hx+(hx>=ox?10:-10),hy+(hy>=oy?14:-10),'#ffd166',11.5,hx>=ox?'left':'right');
+    }
+    poly(S.trail,V,'rgba(255,209,102,.7)',2);
+    const bx=V.X(S.x), by=V.Y(S.y);
+    if(S.mode==='c') line(ox,oy,bx,by,P.type==='rod'?'#a0a9bf':'#d9dee8',P.type==='rod'?4.5:1.5);
+    if(S.leave){ circ(V.X(S.leave[0]),V.Y(S.leave[1]),4,null,'#ff6b7a',2); txt('脱离点',V.X(S.leave[0])+8,V.Y(S.leave[1])-8,'#ff6b7a',11); }
+    circ(ox,oy,4,'#c0c8da'); circ(bx,by,9,'#ff6b7a','#fff',1.5);
+    const kv=46/Math.max(P.v0,Math.sqrt(2*S.gp*R),1); arrow(bx,by,bx+S.vx*kv,by-S.vy*kv,C.v,'v');
+    if(P.forces){
+      const m=P.m, ref=Math.max(m*S.gp,m*G0,Math.abs(S.T)*0.5,1), kf=62/ref;
+      arrow(bx,by,bx,by+m*G0*kf,C.G,'mg',1.7);
+      if(P.ratio>0) arrow(bx,by,bx+(S.Gx)*kf,by-(S.Gy+m*G0)*kf,'#ffa94d','qE',1.7);
+      if(S.gp>1e-5) arrow(bx,by,bx+S.Gx*kf,by-S.Gy*kf,'#c77dff',"G'",2.2);
+      if(S.mode==='c'&&Math.abs(S.T)>1e-5){ const d=Math.hypot(ox-bx,oy-by)||1; arrow(bx,by,bx+(ox-bx)/d*S.T*kf,by+(oy-by)/d*S.T*kf,C.T,'T',2); }
+    }
+    txt(`等效重力 g' = ${f(S.gp)} m/s²   偏角 α = ${f(S.alpha/deg,1)}°`,20,80,'#e4c7ff',12);
+  },
+  info(S,P){ const v=Math.hypot(S.vx,S.vy), gp=S.gp, R=P.R;
+    return [['时间 t',f(S.t)+' s'],['速率 v',f(v)+' m/s'],[P.type==='rod'?'杆的力':'拉力 T',f(S.T)+' N'],['等效 g\'',f(gp)+' m/s²'],['等效偏角 α',f(S.alpha/deg,1)+'°'],
+      ['§临界值',''],['等效最高点最小速',P.type==='rope'?f(Math.sqrt(gp*R))+' m/s':'0'],['等效最低点最小 v₀',P.type==='rope'?f(Math.sqrt(5*gp*R))+' m/s':f(2*Math.sqrt(gp*R))+' m/s'],['等效小角周期',gp>1e-5?f(2*Math.PI*Math.sqrt(R/gp),3)+' s':'∞']]; },
+  graph:P=>({series:[[(P.type==='rod'?'杆力 F':'拉力 T')+' (N)',C.T,S=>S.T],['速率 v (m/s)',C.v,S=>Math.hypot(S.vx,S.vy)]]}),
+  tmax:45
+};
+
+/* ===================== 12e. 回旋加速器 ===================== */
+MODELS.cyclotron={
+  name:'回旋加速器',cat:'电磁学',icon:'🔄',desc:'D 形盒磁场偏转 + 狭缝交变电场同步加速，观察最大动能与加速次数',
+  controls:[
+    {id:'R',label:'D 形盒半径 R',unit:'m',min:0.5,max:3,step:0.1,value:1.6},
+    {id:'B',label:'磁感应强度 B（⊗）',unit:'T',min:0.2,max:4,step:0.1,value:1.5},
+    {id:'U',label:'狭缝加速电压 U',unit:'V',min:0.05,max:2.0,step:0.05,value:0.25},
+    {id:'qm',label:'粒子比荷 q/m',unit:'C/kg',min:0.2,max:4,step:0.1,value:1},
+    {id:'fratio',label:'交变频率 / 回旋频率',unit:'倍',min:0.7,max:1.3,step:0.02,value:1.0},
+    {id:'d',label:'狭缝宽度 d',unit:'m',min:0.06,max:0.3,step:0.02,value:0.14},
+  ],
+  presets:[['标准同步加速 (f电=f磁)',{R:1.6,B:1.5,U:0.25,qm:1,fratio:1.0,d:0.14}],['提高电压 U (次数少·最大动能不变)',{R:1.6,B:1.5,U:0.55,qm:1,fratio:1.0,d:0.14}],['增大磁场 B (最大动能↑)',{R:1.6,B:2.2,U:0.35,qm:1,fratio:1.0,d:0.14}],['频率失步 (f电=0.88 f磁)',{R:1.6,B:1.5,U:0.25,qm:1,fratio:0.88,d:0.14}]],
+  theory:`<b>同步条件</b>：交变电场周期 T<sub>电</sub> = 粒子在磁场中回旋周期 T<sub>磁</sub> = <b>2πm/(qB)</b>（与速度、半径无关！）。<br><b>最大动能</b>：粒子从边缘射出时 R=mv<sub>m</sub>/(qB) → <b>E<sub>km</sub>=q²B²R²/(2m)</b>，<b>与加速电压 U 无关</b>。<br><b>加速电压的作用</b>：U 越大，加速次数 n≈E<sub>km</sub>/(qU) 越少、在盒内总时间越短。`,
+  init(P){ const wc=P.qm*P.B; return {x:-P.d/2,y:0,vx:0.05,vy:0,wc,Tc:2*Math.PI/wc,inGap:true,halfTurns:0,nAcc:1,eSign:1,trail:[[-P.d/2,0]],dt:Math.min(0.002,2*Math.PI/wc/400),bounds:[-P.R*1.28,P.R*1.28,-P.R*1.22,P.R*1.22]}; },
+  step(S,P,dt){
+    const nowGap=Math.abs(S.x)<=P.d/2;
+    if(nowGap&&!S.inGap){ S.halfTurns++; S.nAcc++; }
+    S.inGap=nowGap;
+    if(nowGap){
+      const sign=(Math.abs(P.fratio-1)<1e-6)?(S.halfTurns%2===0?1:-1):(Math.cos(P.fratio*S.wc*S.t)>=0?1:-1);
+      S.eSign=sign;
+      const ax=P.qm*(P.U/P.d)*sign;
+      S.vx+=ax*dt; S.x+=S.vx*dt; S.y+=S.vy*dt;
+    } else {
+      const h=S.wc*dt/2, cs=Math.cos(h), sn=Math.sin(h);
+      let vx=S.vx*cs-S.vy*sn, vy=S.vx*sn+S.vy*cs;
+      S.x+=vx*dt; S.y+=vy*dt;
+      const vx2=vx*cs-vy*sn, vy2=vx*sn+vy*cs;
+      S.vx=vx2; S.vy=vy2;
+    }
+    addTrail(S.trail,S.x,S.y,P.R/160); if(S.trail.length>5000) S.trail.shift();
+    if(Math.hypot(S.x,S.y)>=P.R){ S.done=true; S.msg=`粒子从边缘射出！(加速 ${S.nAcc} 次)`; }
+  },
+  draw(S,P){
+    const [a,b,c,d]=S.bounds, V=view(a,b,c,d,24); grid(V);
+    const ox=V.X(0), oy=V.Y(0), rp=P.R*V.s, gp=P.d*V.s/2;
+    // Left D-box
+    ctx.save(); ctx.beginPath(); ctx.arc(ox-gp,oy,rp,Math.PI/2,Math.PI*1.5); ctx.closePath();
+    ctx.fillStyle='rgba(79,140,255,.11)'; ctx.fill(); ctx.strokeStyle='#7f9cff'; ctx.lineWidth=2.5; ctx.stroke();
+    ctx.clip(); bsym(ox-gp-rp,oy-rp,ox-gp,oy+rp,false,30,ox,oy); ctx.restore();
+    // Right D-box
+    ctx.save(); ctx.beginPath(); ctx.arc(ox+gp,oy,rp,-Math.PI/2,Math.PI/2); ctx.closePath();
+    ctx.fillStyle='rgba(79,140,255,.11)'; ctx.fill(); ctx.strokeStyle='#7f9cff'; ctx.lineWidth=2.5; ctx.stroke();
+    ctx.clip(); bsym(ox+gp,oy-rp,ox+gp+rp,oy+rp,false,30,ox,oy); ctx.restore();
+    // Gap E arrows
+    ctx.save(); ctx.beginPath(); ctx.rect(ox-gp,oy-rp,2*gp,2*rp); ctx.clip();
+    earrows(ox-gp,oy-rp,ox+gp,oy+rp,'h',S.eSign>0,Math.max(38,rp/4)); ctx.restore();
+    txt('D₁',ox-gp-rp*0.55,oy-rp*0.72,'#9fb6ff',14,'center',undefined,true);
+    txt('D₂',ox+gp+rp*0.55,oy-rp*0.72,'#9fb6ff',14,'center',undefined,true);
+    txt(S.eSign>0?'E →':'← E',ox,oy-rp-14,'#ffa94d',12,'center',undefined,true);
+    // Trail & particle
+    poly(S.trail,V,'#ffd166',1.9);
+    const px=V.X(S.x), py=V.Y(S.y);
+    circ(px,py,5.5,'#ff6b7a','#fff',1.2);
+    const v=Math.hypot(S.vx,S.vy), k=36/Math.max(v,P.qm*P.B*P.R*0.3,1);
+    arrow(px,py,px+S.vx*k,py-S.vy*k,C.v,'v');
+    txt(`⊗ B=${P.B}T   回旋周期 T=${f(S.Tc,2)}s   加速次数=${S.nAcc}`,20,80,'#9fb6ff',12);
+  },
+  info(S,P){ const v=Math.hypot(S.vx,S.vy), Ek=0.5*v*v, EkMax=0.5*(P.qm*P.B*P.R)**2, nEst=Math.round(EkMax/(P.qm*P.U));
+    return [['时间 t',f(S.t)+' s'],['当前速率 v',f(v)+' m/s'],['当前半径 r',f(Math.hypot(S.x,S.y),3)+' m'],['加速次数',S.nAcc+' 次'],['当前比动能 Ek/m',f(Ek,2)+' J/kg'],
+      ['§理论值',''],['最大比动能 ½(qBR/m)²',f(EkMax,2)+' J/kg'],['回旋周期 T=2πm/(qB)',f(S.Tc,3)+' s'],['理论加速次数≈',nEst+' 次'],['频率匹配',Math.abs(P.fratio-1)<1e-6?'同步共振':'失步 ('+P.fratio+'×)']]; },
+  graph:{series:[['比动能 Ek/m','#ffd166',S=>0.5*(S.vx*S.vx+S.vy*S.vy)],['半径 r (m)',C.v,S=>Math.hypot(S.x,S.y)]]},
+  tmax:60
+};
+
+/* ===================== 12f. 霍尔效应 · 磁流体 · 电磁流量计 ===================== */
+MODELS.hall={
+  name:'霍尔效应与磁流体',cat:'电磁学',icon:'📟',desc:'霍尔效应(N/P型)、磁流体发电机与电磁流量计：qvB = qU/d',
+  controls:[
+    {id:'mode',label:'应用模型',type:'select',choices:[['hall_e','霍尔效应 · 金属/N型(电子)'],['hall_p','霍尔效应 · P型半导体(空穴)'],['mhd','磁流体发电机'],['flow','电磁流量计（管道）']],value:'hall_e'},
+    {id:'B',label:'磁感应强度 B（正⊙负⊗）',unit:'T',min:-3,max:3,step:0.1,value:-1.5},
+    {id:'v',label:'流速 / 定向速率 v',unit:'m/s',min:0.5,max:6,step:0.2,value:2.5},
+    {id:'d',label:'板宽 / 极距 / 管径 d',unit:'m',min:0.4,max:2,step:0.1,value:1.0},
+    {id:'I',label:'电流 I（霍尔）',unit:'A',min:0.5,max:10,step:0.5,value:4,vis:P=>P.mode.startsWith('hall')},
+    {id:'b',label:'导体厚度 b（霍尔）',unit:'mm',min:0.5,max:5,step:0.5,value:1,vis:P=>P.mode.startsWith('hall')},
+  ],
+  presets:[['霍尔·N型(电子→下板高)',{mode:'hall_e',B:-1.5,v:2.5,d:1.0}],['霍尔·P型(空穴→上板高!)',{mode:'hall_p',B:-1.5,v:2.5,d:1.0}],['磁流体发电机 (U=Bvd)',{mode:'mhd',B:-1.5,v:3.0,d:1.2}],['电磁流量计 (Q=πdU/4B)',{mode:'flow',B:-1.5,v:2.5,d:1.0}],['反转磁场 B 方向',{mode:'hall_e',B:1.5,v:2.5,d:1.0}]],
+  theory:`<b>共同本质</b>：载流子受洛伦兹力向两侧偏转积累，建立横向电场，稳态时 <b>qvB = qU/d → U = Bvd</b>。<br><b>霍尔电势判别（关键易错）</b>：同样向右的电流 I 与垂直向里磁场 ⊗：<br>• <b>金属/N型</b>：自由电子<b>向左</b>运动，受洛伦兹力<b>向上</b> → 上表面带负电、<b>下表面电势高</b>。<br>• <b>P型</b>：空穴（正电）<b>向右</b>运动，受洛伦兹力<b>向上</b> → <b>上表面电势高</b>。<br><b>磁流体发电机</b>：正离子打向一极、负离子打向另一极，电动势 E=Bvd。<br><b>电磁流量计</b>：Q=Sv=(πd²/4)·(U/Bd)=<b>πdU/(4B)</b>。`,
+  init(P){
+    const parts=[];
+    for(let i=0;i<26;i++){
+      const type=P.mode==='hall_e'?-1:P.mode==='hall_p'?1:(i%2===0?1:-1);
+      parts.push({x:-2.8+5.6*Math.random(),y:(Math.random()-0.5)*1.4,q:type});
+    }
+    return {parts,ratio:0,U:0};
+  },
+  step(S,P,dt){
+    S.ratio=1-Math.exp(-S.t/1.1);
+    S.U=Math.abs(P.B)*P.v*P.d*S.ratio;
+    const unbal=1-S.ratio;
+    for(const p of S.parts){
+      const vx=(P.mode==='hall_e'?-1:1)*P.v*0.7;
+      // Exact fy direction from q*(vx,0)x(0,0,B) => fy = -q*vx*B
+      const fy=-p.q*vx*P.B*0.35*unbal;
+      p.x+=vx*dt; p.y+=fy*dt;
+      if(p.x>2.9) p.x=-2.9; if(p.x<-2.9) p.x=2.9;
+      if(p.y>0.78) p.y=0.78; if(p.y<-0.78) p.y=-0.78;
+    }
+  },
+  draw(S,P){
+    const V=view(-4,4,-2.2,2.2,24); grid(V);
+    const x0=V.X(-2.9), x1=V.X(2.9), yT=V.Y(0.85), yB=V.Y(-0.85);
+    const isFlow=P.mode==='flow';
+    rect(x0,yT,x1-x0,yB-yT,isFlow?'rgba(34,211,166,.08)':'rgba(92,157,255,.08)',isFlow?'#22d3a6':'#7f9cff');
+    if(Math.abs(P.B)>1e-4) bsym(x0,yT,x1,yB,P.B>0,42,V.X(0),V.Y(0));
+    // Polarity: top sign
+    const topPos=(P.mode==='hall_e')?(P.B>0):(P.B<0);
+    const nCh=Math.max(1,Math.round(S.ratio*9));
+    for(let i=0;i<nCh;i++){
+      const cx=x0+(x1-x0)*(i+0.5)/9;
+      txt(topPos?'+':'−',cx,yT-10,topPos?'#ff9aa5':'#7fd8ff',15,'center','middle',true);
+      txt(topPos?'−':'+',cx,yB+11,topPos?'#7fd8ff':'#ff9aa5',15,'center','middle',true);
+    }
+    // Electric field arrows (vertical)
+    if(S.ratio>0.12&&Math.abs(P.B)>0.05){
+      const eDown=topPos;
+      for(let i=0;i<5;i++){
+        const cx=x0+(x1-x0)*(i+0.5)/5;
+        arrow(cx,V.Y(eDown?0.5:-0.5),cx,V.Y(eDown?-0.5:0.5),'rgba(255,169,77,.65)',null,1.6);
+      }
+    }
+    // Animated carriers
+    for(const p of S.parts){
+      const px=V.X(p.x), py=V.Y(p.y), pos=p.q>0;
+      circ(px,py,5.5,pos?'#ff6b7a':'#5c9dff','#fff',0.8);
+      txt(pos?'+':'−',px,py+0.5,'#fff',9.5,'center','middle',true);
+    }
+    // Direction labels
+    arrow(x0-36,V.Y(0),x0-6,V.Y(0),C.v,P.mode.startsWith('hall')?'I →':'v →',2);
+    // Voltmeter
+    const mx=(x0+x1)/2, vy=yT-56;
+    line(mx,yT,mx,vy+18,'#ffd166',1.6); line(mx,yB,mx+82,yB,'#ffd166',1.4); line(mx+82,yB,mx+82,vy,'#ffd166',1.4); line(mx+82,vy,mx+20,vy,'#ffd166',1.4);
+    circ(mx,vy,20,'#121b2d','#ffd166',2); txt('V',mx,vy-5,'#ffd166',13,'center','middle',true); txt(f(S.U,2)+'V',mx,vy+8,'#fff',9.5,'center','middle');
+    const hiTxt=Math.abs(P.B)<1e-3?'无磁场 (U=0)':(topPos?'上表面 / 上极板电势高 (+)':'下表面 / 下极板电势高 (+)');
+    txt(`${P.B>0?'⊙ B向外':'⊗ B向里'}   |   ${hiTxt}`,20,80,'#ffd166',13);
+  },
+  info(S,P){
+    const Uss=Math.abs(P.B)*P.v*P.d, topPos=(P.mode==='hall_e')?(P.B>0):(P.B<0);
+    const rows=[['时间 t',f(S.t)+' s'],['当前电压 U',f(S.U,3)+' V'],['稳态理论 Bvd',f(Uss,3)+' V'],['建立进度',f(S.ratio*100,1)+'%'],['高电势侧',Math.abs(P.B)<1e-3?'等势':(topPos?'上表面 (+)':'下表面 (+)')]];
+    if(P.mode==='flow') rows.push(['流量 Q=πd²v/4',f(Math.PI*P.d*P.d*P.v/4,3)+' m³/s'],['反算 πdU/(4B)',Math.abs(P.B)>1e-3?f(Math.PI*P.d*S.U/(4*Math.abs(P.B)),3)+' m³/s':'—']);
+    if(P.mode.startsWith('hall')) rows.push(['载流子类型',P.mode==='hall_e'?'自由电子 (−,向左)':'空穴 (+,向右)'],['板宽 d',P.d+' m'],['厚度 b',P.b+' mm']);
+    return rows;
+  },
+  graph:{series:[['电压 U (V)','#22d3a6',S=>S.U],['稳态 Bvd (V)','#ffd166',(S,P)=>Math.abs(P.B)*P.v*P.d]]},
+  tmax:20
+};
+
+/* ===================== 12g. 线框进出有界磁场 ===================== */
+function wfArea(P,s){
+  const L=P.L, H=P.H;
+  const p=Math.max(0,s-L), q=Math.min(H,s);
+  if(q<=p) return 0;
+  if(P.shape==='square') return L*(q-p);
+  return 0.5*((s-p)**2-(s-q)**2);
+}
+function wfLeff(P,s){ const e=1e-4; return (wfArea(P,s+e)-wfArea(P,s-e))/(2*e); }
+MODELS.wireframe={
+  name:'线框进出有界磁场',cat:'电磁学',icon:'🔲',desc:'矩形/三角形线框竖直下落、水平滑行或斜面穿过有界磁场，分析 I-t 与 v-t 图像',
+  controls:[
+    {id:'scene',label:'运动场景',type:'select',choices:[['fall','竖直下落'],['slide','水平无摩擦滑行'],['slope','光滑斜面下滑']],value:'fall'},
+    {id:'shape',label:'线框形状',type:'select',choices:[['square','正方形线框'],['tri','三角形线框（尖端先入）']],value:'square'},
+    {id:'L',label:'线框边长/高 L',unit:'m',min:0.5,max:3,step:0.1,value:1.2},
+    {id:'H',label:'磁场宽度 H',unit:'m',min:0.5,max:6,step:0.1,value:2.6},
+    {id:'B',label:'磁感应强度 B',unit:'T',min:0.2,max:3,step:0.1,value:1.5},
+    {id:'R',label:'线框总电阻 R',unit:'Ω',min:0.2,max:5,step:0.1,value:1},
+    {id:'m',label:'线框质量 m',unit:'kg',min:0.1,max:5,step:0.1,value:0.4},
+    {id:'v0',label:'初速度 v₀',unit:'m/s',min:0,max:12,step:0.2,value:4},
+    {id:'theta',label:'斜面倾角 θ',unit:'°',min:10,max:60,step:1,value:30,vis:P=>P.scene==='slope'},
+  ],
+  presets:[['竖直下落·减速进出 (H>L)',{scene:'fall',shape:'square',L:1.2,H:2.6,B:2.2,R:0.8,m:0.4,v0:5.5}],['竖直下落·匀速进入',{scene:'fall',shape:'square',L:1.2,H:2.6,B:1.4,R:1,m:0.4,v0:1.36}],['水平穿磁场',{scene:'slide',shape:'square',L:1.2,H:2.5,B:1.0,R:1,m:0.5,v0:8}],['三角形线框 (线性I-t)',{scene:'slide',shape:'tri',L:1.5,H:3.0,B:1.0,R:1,m:0.5,v0:7}],['斜面下滑穿磁场',{scene:'slope',shape:'square',L:1.2,H:2.5,B:1.5,R:1,m:0.4,v0:3,theta:30}]],
+  theory:`<b>磁通量变化</b>：Φ=B·S<sub>重叠</sub>，ε=ΔΦ/Δt=B·L<sub>有效</sub>·v。<br><b>三阶段分析</b>：①进入阶段（磁通量↑，逆时针感应电流，受阻碍安培力）；②完全在磁场中（若 H>L，ΔΦ=0 → <b>I=0、F安=0</b>，做匀速或匀加速）；③穿出阶段（磁通量↓，顺时针感应电流）。<br><b>三角形线框</b>：有效切割长度随进入深度线性变化，匀速穿过时 I-t 呈三角形/线性。<br><b>能量</b>：全过程焦耳热 <b>Q = 克服安培力做的功 W<sub>安</sub></b>。`,
+  init(P){ return {s:-0.6,v:P.v0,a:0,I:0,FA:0,Leff:0,Q:0,stage:'未进入'}; },
+  step(S,P,dt){
+    const ge=P.scene==='fall'?G0:P.scene==='slope'?G0*Math.sin(P.theta*deg):0;
+    const Le=wfLeff(P,S.s), eps=P.B*Le*S.v, I=eps/P.R, FA=-(P.B*Le*I);
+    const a=ge+FA/P.m;
+    let nv=S.v+a*dt; if(P.scene==='slide'&&nv<0.02){ nv=0; S.done=true; S.msg='线框减速停止在磁场中'; }
+    S.s+=S.v*dt; S.v=nv; S.a=a; S.I=I; S.FA=FA; S.Leff=Le; S.Q+=I*I*P.R*dt;
+    if(S.s<=0) S.stage='未进入磁场';
+    else if(S.s<P.L&&S.s<P.H) S.stage='正在进入磁场';
+    else if(S.s>=P.L&&S.s<=P.H) S.stage='完全在磁场中 (I=0)';
+    else if(S.s<P.H+P.L) S.stage='正在穿出磁场';
+    else { S.stage='完全穿出磁场'; if(S.s>P.H+P.L+1.2){ S.done=true; S.msg='线框已完全穿过磁场'; } }
+  },
+  draw(S,P){
+    const L=P.L, Hw=P.H;
+    if(P.scene==='fall'){
+      const V=view(-Math.max(2.6,L*1.8),Math.max(2.6,L*1.8),-(Hw+L+1.4),L+1.2,24); grid(V);
+      const yT=V.Y(0), yB=V.Y(-Hw);
+      rect(0,yT,W,yB-yT,'rgba(92,157,255,.08)'); bsym(0,yT,W,yB,false,36,V.X(0),yT);
+      line(0,yT,W,yT,'#7f9cff',2,[6,4]); line(0,yB,W,yB,'#7f9cff',2,[6,4]);
+      txt(`H = ${Hw} m`,24,(yT+yB)/2,'#9fb6ff',12);
+      const top=V.Y(L-S.s), bot=V.Y(-S.s), xl=V.X(-L/2), xr=V.X(L/2);
+      const col=Math.abs(S.I)>0.05?'#ffd166':'#9fb8e8';
+      ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=3.5;
+      if(P.shape==='square') ctx.strokeRect(xl,top,xr-xl,bot-top);
+      else { ctx.beginPath(); ctx.moveTo(V.X(0),bot); ctx.lineTo(xl,top); ctx.lineTo(xr,top); ctx.closePath(); ctx.stroke(); }
+      ctx.restore();
+      if(Math.abs(S.I)>0.05) txt(S.I>0?'↺ I':'↻ I',(xl+xr)/2,(top+bot)/2,'#ffd166',13,'center','middle',true);
+      const cy=(top+bot)/2, k=36/Math.max(P.v0,5); arrow(xr+18,cy,xr+18,cy+S.v*k,C.v,'v');
+      if(Math.abs(S.FA)>0.05) arrow(xl-18,cy,xl-18,cy-Math.abs(S.FA)*8,C.f,'F安');
+    } else {
+      const ang=P.scene==='slope'?P.theta*deg:0, c=Math.cos(ang), sn=Math.sin(ang);
+      const tot=Hw+L+2.4, V=view(-1.6,tot*c+1.2,-tot*sn-1.8,L+1.4,24); grid(V);
+      ctx.save(); ctx.translate(V.X(0),V.Y(0)); ctx.rotate(ang);
+      const s=V.s;
+      rect(0,-L*1.3*s,Hw*s,L*1.6*s,'rgba(92,157,255,.09)');
+      line(0,-L*1.3*s,0,L*0.3*s,'#7f9cff',2); line(Hw*s,-L*1.3*s,Hw*s,L*0.3*s,'#7f9cff',2);
+      ctx.save(); ctx.strokeStyle='rgba(150,175,255,.42)'; ctx.lineWidth=1.3;
+      const bstep=Math.max(24,0.62*s);
+      for(let x=bstep/2;x<Hw*s;x+=bstep) for(let y=-L*1.3*s+bstep/2;y<L*0.3*s;y+=bstep){ ctx.beginPath(); ctx.moveTo(x-4,y-4); ctx.lineTo(x+4,y+4); ctx.moveTo(x+4,y-4); ctx.lineTo(x-4,y+4); ctx.stroke(); }
+      ctx.restore();
+      line(-1.8*s,0,(Hw+L+1.8)*s,0,'#5a6f9c',2.5);
+      // Frame
+      const col=Math.abs(S.I)>0.05?'#ffd166':'#9fb8e8';
+      ctx.strokeStyle=col; ctx.lineWidth=3.5;
+      if(P.shape==='square') ctx.strokeRect((S.s-L)*s,-L*s,L*s,L*s);
+      else { ctx.beginPath(); ctx.moveTo(S.s*s,0); ctx.lineTo((S.s-L)*s,-L*s); ctx.lineTo((S.s-L)*s,0); ctx.closePath(); ctx.stroke(); }
+      if(Math.abs(S.I)>0.05) txt(S.I>0?'↺ I':'↻ I',(S.s-L/2)*s,-L*0.5*s,'#ffd166',13,'center','middle',true);
+      arrow((S.s-L/2)*s,-L*s-18,(S.s-L/2)*s+S.v*10,-L*s-18,C.v,'v');
+      ctx.restore();
+    }
+    txt(`当前阶段：${S.stage}   |   有效切割长度 L有 = ${f(Math.abs(S.Leff),2)} m`,20,80,'#ffd166',12.5);
+  },
+  info(S,P){ return [['阶段',S.stage],['时间 t',f(S.t)+' s'],['位置 s',f(S.s)+' m'],['速度 v',f(S.v)+' m/s'],['有效长度 L有',f(S.Leff)+' m'],['感应电流 I',f(S.I)+' A'],['安培力 F安',f(S.FA)+' N'],['累计焦耳热 Q',f(S.Q,3)+' J']]; },
+  graph:{series:[['速度 v (m/s)',C.v,S=>S.v],['感应电流 I (A)','#ffd166',S=>S.I]]},
+  tmax:20
+};
+
+/* ===================== 12h. 交变电流与远距离输电 ===================== */
+MODELS.acgen={
+  name:'交变电流与远距离输电',cat:'电磁学',icon:'🗼',desc:'发电机中性面正弦波形 + 升压/降压变压器远距离输电损耗分析',
+  controls:[
+    {id:'mode',label:'演示模块',type:'select',choices:[['gen','交流发电机（中性面与正弦电动势）'],['trans','理想变压器与远距离输电']],value:'gen'},
+    {id:'N',label:'线圈匝数 N',unit:'匝',min:10,max:200,step:10,value:50,vis:P=>P.mode==='gen'},
+    {id:'B',label:'磁感应强度 B',unit:'T',min:0.1,max:2,step:0.1,value:0.5,vis:P=>P.mode==='gen'},
+    {id:'S',label:'线圈面积 S',unit:'m²',min:0.05,max:0.5,step:0.05,value:0.2,vis:P=>P.mode==='gen'},
+    {id:'w',label:'角速度 ω',unit:'rad/s',min:1,max:20,step:0.5,value:4,vis:P=>P.mode==='gen'},
+    {id:'start',label:'计时起点',type:'select',choices:[['neutral','中性面 (e=Em·sinωt)'],['perp','垂直中性面 (e=Em·cosωt)']],value:'neutral',vis:P=>P.mode==='gen'},
+    {id:'R',label:'负载电阻 R',unit:'Ω',min:1,max:50,step:1,value:10,vis:P=>P.mode==='gen'},
+    {id:'P0',label:'发电总功率 P₀',unit:'kW',min:20,max:500,step:10,value:100,vis:P=>P.mode==='trans'},
+    {id:'U0',label:'发电输出电压 U₁',unit:'V',min:100,max:1000,step:50,value:250,vis:P=>P.mode==='trans'},
+    {id:'k1',label:'升压比 n₂/n₁',unit:'倍',min:1,max:40,step:1,value:10,vis:P=>P.mode==='trans'},
+    {id:'Rline',label:'输电线总电阻 R线',unit:'Ω',min:1,max:50,step:1,value:10,vis:P=>P.mode==='trans'},
+    {id:'k2',label:'降压比 n₃/n₄',unit:'倍',min:1,max:40,step:1,value:10,vis:P=>P.mode==='trans'},
+  ],
+  presets:[['发电机·从中性面开始',{mode:'gen',N:50,B:0.5,S:0.2,w:4,start:'neutral',R:10}],['发电机·垂直中性面开始',{mode:'gen',N:50,B:0.5,S:0.2,w:4,start:'perp',R:10}],['远距离输电·10倍升压',{mode:'trans',P0:100,U0:250,k1:10,Rline:10,k2:10}],['远距离输电·不升压(损耗极大!)',{mode:'trans',P0:100,U0:250,k1:1,Rline:10,k2:1}],['远距离输电·20倍特高压',{mode:'trans',P0:100,U0:250,k1:20,Rline:10,k2:20}]],
+  theory:`<b>正弦交变电流</b>：峰值 <b>E<sub>m</sub>=NBSω</b>，有效值 <b>E=E<sub>m</sub>/√2</b>（计算热效应、电表示数一律用有效值！）。<br><b>中性面</b>（线圈 ⊥ B）：磁通量 Φ 最大，感应电动势 e=0，电流方向在此发生反转。<br><b>远距离输电</b>：U₁/U₂=n₁/n₂，输电电流 I线=P₀/U₂，<b>P损=I线²R线=(P₀/U₂)²R线</b>——电压提高 n 倍，损耗降至 <b>1/n²</b>！用户电压 U₄=(U₂−I线R线)·(n₄/n₃)。`,
+  init(P){ return {theta:P.start==='perp'?Math.PI/2:0,e:0,phi:0,ph:0}; },
+  step(S,P,dt){
+    if(P.mode==='gen'){
+      S.theta=(P.start==='perp'?Math.PI/2:0)+P.w*S.t;
+      S.e=P.N*P.B*P.S*P.w*Math.sin(S.theta);
+      S.phi=P.B*P.S*Math.cos(S.theta);
+    } else { S.ph+=dt*4; }
+  },
+  draw(S,P){
+    if(P.mode==='gen'){
+      const cx=W*0.44, cy=H*0.54, pr=Math.min(W,H)*0.24;
+      // Magnets N / S
+      rect(cx-pr-76,cy-pr*0.72,56,pr*1.44,'rgba(255,107,122,.28)','#ff6b7a'); txt('N',cx-pr-48,cy,'#ffb3bb',20,'center','middle',true);
+      rect(cx+pr+20,cy-pr*0.72,56,pr*1.44,'rgba(92,157,255,.28)','#5c9dff'); txt('S',cx+pr+48,cy,'#a9c8ff',20,'center','middle',true);
+      // B arrows
+      for(let dy=-2;dy<=2;dy++) arrow(cx-pr-12,cy+dy*26,cx+pr+12,cy+dy*26,'rgba(92,157,255,.25)',null,1.4);
+      // Neutral plane line
+      line(cx,cy-pr-28,cx,cy+pr+28,'rgba(255,255,255,.28)',1.2,[5,5]); txt('中性面',cx,cy-pr-36,C.muted,11,'center');
+      // 3D-ish rotating coil
+      const cw=pr*0.85, ch=pr*0.65, sn=Math.sin(S.theta), cs=Math.cos(S.theta);
+      const ax=cx-cw*sn, ay=cy-ch-cs*18, bx=cx+cw*sn, by=cy-ch+cs*18;
+      const dx=cx-cw*sn, dy=cy+ch-cs*18, cx2=cx+cw*sn, cy2=cy+ch+cs*18;
+      ctx.save(); ctx.strokeStyle=Math.abs(S.e)>1?'#ffd166':'#22d3a6'; ctx.lineWidth=4; ctx.beginPath();
+      ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.lineTo(cx2,cy2); ctx.lineTo(dx,dy); ctx.closePath(); ctx.stroke(); ctx.restore();
+      circ(ax,ay,3.5,'#fff'); circ(bx,by,3.5,'#fff'); circ(cx2,cy2,3.5,'#fff'); circ(dx,dy,3.5,'#fff');
+      // Direction indicator
+      const nearN=Math.abs(Math.sin(S.theta))<0.1;
+      txt(nearN?'经过中性面：e=0，方向反转！':`感应电动势 e = ${f(S.e,1)} V   (I = ${f(S.e/P.R,2)} A)`,cx,cy+pr+46,nearN?'#22d3a6':'#ffd166',13,'center',undefined,true);
+      // Right-side phasor circle
+      const rx=W*0.80, ry=H*0.54, rr=Math.min(72,H*0.18);
+      circ(rx,ry,rr,null,'rgba(255,255,255,.22)',1.5);
+      const px=rx+rr*Math.cos(S.theta), py=ry-rr*Math.sin(S.theta);
+      arrow(rx,ry,px,py,'#ffd166',null,2.4); circ(px,py,4,'#ffd166');
+      txt('θ='+f(((S.theta/deg)%360+360)%360,0)+'°',rx,ry+rr+18,'#ffd166',12,'center');
+      txt('旋转矢量',rx,ry-rr-12,C.muted,11,'center');
+    } else {
+      const P0=P.P0*1000, U1=P.U0, U2=U1*P.k1, I2=P0/U2, Ploss=I2*I2*P.Rline, Uloss=I2*P.Rline;
+      const U3=Math.max(0,U2-Uloss), U4=U3/P.k2, Puser=Math.max(0,P0-Ploss), eta=Puser/P0*100;
+      const cy=H*0.48, xs=[W*0.11,W*0.29,W*0.66,W*0.86];
+      // Generator box
+      circ(xs[0],cy,28,'#18253d','#4f8cff',2.5); txt('~',xs[0],cy,'#7fd8ff',24,'center','middle',true);
+      txt('发电厂',xs[0],cy-42,'#cfe0ff',12,'center',undefined,true); txt(`${P.P0}kW · ${U1}V`,xs[0],cy+46,C.muted,11,'center');
+      // Step-up transformer
+      rect(xs[1]-24,cy-36,48,72,'#18253d','#22d3a6'); line(xs[1],cy-30,xs[1],cy+30,'#8fa3c7',3);
+      txt(`升压 ×${P.k1}`,xs[1],cy-50,'#22d3a6',12,'center',undefined,true); txt(`U₂=${f(U2,0)}V`,xs[1],cy+52,'#7ef5d4',11,'center');
+      // Transmission line
+      const heat=clamp(Ploss/P0,0,1), lcol=heat>0.4?'#ff6b7a':heat>0.1?'#ffa94d':'#22d3a6';
+      line(xs[0]+28,cy-14,xs[1]-24,cy-14,'#c0c8da',2); line(xs[0]+28,cy+14,xs[1]-24,cy+14,'#c0c8da',2);
+      line(xs[1]+24,cy-18,xs[2]-24,cy-18,lcol,3); line(xs[1]+24,cy+18,xs[2]-24,cy+18,lcol,3);
+      for(let i=0;i<6;i++){ const tt=((i/6)+S.ph*0.18)%1; circ(xs[1]+24+(xs[2]-xs[1]-48)*tt,cy-18,3,'#fff'); circ(xs[2]-24-(xs[2]-xs[1]-48)*tt,cy+18,3,'#fff'); }
+      txt(`R线=${P.Rline}Ω   I线=${f(I2,1)}A`,(xs[1]+xs[2])/2,cy-32,'#ffd166',12,'center',undefined,true);
+      txt(`ΔU=${f(Uloss,0)}V   P损=${f(Ploss/1000,1)}kW`,(xs[1]+xs[2])/2,cy+38,lcol,12,'center',undefined,true);
+      // Step-down transformer
+      rect(xs[2]-24,cy-36,48,72,'#18253d','#c77dff'); line(xs[2],cy-30,xs[2],cy+30,'#8fa3c7',3);
+      txt(`降压 ÷${P.k2}`,xs[2],cy-50,'#d9b3ff',12,'center',undefined,true); txt(`U₃=${f(U3,0)}V`,xs[2],cy+52,'#d9b3ff',11,'center');
+      // User load
+      line(xs[2]+24,cy-14,xs[3]-28,cy-14,'#c0c8da',2); line(xs[2]+24,cy+14,xs[3]-28,cy+14,'#c0c8da',2);
+      rect(xs[3]-28,cy-28,56,56,'#18253d','#ffd166'); txt('用户',xs[3],cy-6,'#ffd166',13,'center','middle',true); txt(`${f(U4,0)}V`,xs[3],cy+11,'#fff',11,'center','middle');
+      // Power bar
+      const bx=W*0.18, bw=W*0.64, by=H*0.76;
+      rect(bx,by,bw,18,'#1b2538','rgba(255,255,255,.15)');
+      const uw=bw*eta/100; rect(bx,by,uw,18,'#22d3a6'); rect(bx+uw,by,bw-uw,18,'#ff6b7a');
+      txt(`传输效率 η = ${f(eta,1)}%（绿=用户 ${f(Puser/1000,1)} kW · 红=线损 ${f(Ploss/1000,1)} kW）`,bx+bw/2,by-8,'#e8eefc',12,'center');
+    }
+  },
+  info(S,P){
+    if(P.mode==='gen'){
+      const Em=P.N*P.B*P.S*P.w, Ee=Em/Math.SQRT2, T=2*Math.PI/P.w;
+      return [['时间 t',f(S.t)+' s'],['瞬时电动势 e',f(S.e,2)+' V'],['瞬时电流 i',f(S.e/P.R,2)+' A'],['磁通量 Φ',f(S.phi,3)+' Wb'],
+        ['§特征值',''],['峰值 Em=NBSω',f(Em,2)+' V'],['有效值 E=Em/√2',f(Ee,2)+' V'],['周期 T=2π/ω',f(T,3)+' s'],['频率 f',f(1/T,2)+' Hz'],['热功率 P=E²/R',f(Ee*Ee/P.R,2)+' W']];
+    }
+    const P0=P.P0*1000, U2=P.U0*P.k1, I2=P0/U2, Ploss=I2*I2*P.Rline, Uloss=I2*P.Rline, U3=Math.max(0,U2-Uloss), U4=U3/P.k2, Puser=Math.max(0,P0-Ploss);
+    return [['输电电压 U₂',f(U2,0)+' V'],['输电电流 I线',f(I2,2)+' A'],['线路电压降 ΔU',f(Uloss,1)+' V'],['线路损耗 P损',f(Ploss/1000,2)+' kW'],['降压前 U₃',f(U3,1)+' V'],['用户电压 U₄',f(U4,1)+' V'],['用户功率 P用',f(Puser/1000,2)+' kW'],['输电效率 η',f(Puser/P0*100,2)+'%']];
+  },
+  graph:P=>P.mode==='gen'
+    ?{series:[['电动势 e (V)','#ffd166',S=>S.e],['Φ×100 (×10⁻²Wb)','#5c9dff',S=>S.phi*100]]}
+    :{xl:'升压比 k₁ (n₂/n₁)',series:[['效率 η (%)','#22d3a6'],['线损 P损 (kW)','#ff6b7a']],
+      markers:(S,P)=>[{x:P.k1,label:`当前 ${P.k1}×`,color:'#ffd166'}],
+      staticData:(S,P)=>{ const rows=[], P0=P.P0*1000; for(let k=1;k<=40;k++){ const I=P0/(P.U0*k), Pl=Math.min(P0,I*I*P.Rline); rows.push([k,(P0-Pl)/P0*100,Pl/1000]); } return rows; }},
+  tmax:25
 };
 
 /* ===================== 13. 多模型自由组合实验室 ===================== */
@@ -1913,6 +2593,9 @@ const SAMPLE_PROBLEMS=[
   ['斜面+板块+平抛','质量m=1kg的滑块从倾角37°、长5m的光滑斜面顶端静止滑下，滑上质量M=2kg、长4m的静止木板(μ1=0.2，地面光滑)，滑离右端后从高3.2m处平抛。'],
   ['加速+偏转+磁场','带正电粒子(q/m=1C/kg)从静止经宽2m、E=4V/m的加速电场加速，进入宽4m、间距6m、E=-1.2V/m的偏转电场，再进入宽5m、B=-1T的匀强磁场，最后打在宽3m右端的荧光屏上。'],
   ['示波管偏转','电子从静止经加速电压U1=1000V加速，进入极板长L=8cm、间距d=2cm、偏转电压U2=100V的偏转电场，极板右端到荧光屏距离D=15cm。'],
+  ['回旋加速器','D形盒半径R=1.6m，磁感应强度B=1.5T，狭缝加速电压U=0.25V，带电粒子比荷q/m=1C/kg在回旋加速器中同步加速。'],
+  ['线框穿磁场','正方形线框边长L=1.2m，电阻R=1Ω，质量m=0.4kg，以v0=5.5m/s竖直下落穿过宽度H=2.6m、B=2.2T的匀强磁场。'],
+  ['远距离输电','发电厂输出功率P=100kW，电压U=250V，经升压比10倍的理想变压器升压后用R线=10Ω的输电线输送。'],
   ['电磁感应导体棒','水平导轨间距L=1m，总电阻R=1Ω，磁感应强度B=1T垂直导轨平面，导体棒ab质量m=0.5kg，在水平恒力F=2N作用下由静止开始运动。'],
 ];
 
@@ -2027,14 +2710,59 @@ function parsePhysicsProblem(rawText){
     return sanitizePlan({mode:'single',modelKey:'efield',title:'电场加速与偏转（示波管）',summary:'识别为加速电场 + 偏转电场 + 荧光屏经典示波管模型。',params,notes});
   }
 
-  // Conductor rod induction check before general EM combo
+  // New single EM models (high-priority exact keywords)
+  if(/回旋加速器|D形盒/.test(t)){
+    const params={}; const R=pickNum(t,/R\s*=\s*([0-9.]+)/i), B=pickNum(t,/B\s*=\s*([0-9.]+)/i), U=pickNum(t,/U\s*=\s*([0-9.]+)/i);
+    if(R!=null) params.R=R; if(B!=null) params.B=B; if(U!=null) params.U=U; if(qmGlob) params.qm=Math.abs(qmGlob);
+    return sanitizePlan({mode:'single',modelKey:'cyclotron',title:'回旋加速器',summary:'识别为 D 形盒回旋加速器模型。',params,notes});
+  }
+  if(/霍尔效应|磁流体发电机|电磁流量计|霍尔电压/.test(t)){
+    const mode=/磁流体/.test(t)?'mhd':/流量计/.test(t)?'flow':/P型|空穴/.test(t)?'hall_p':'hall_e';
+    const params={mode}; const B=pickNum(t,/B\s*=\s*([+-]?[0-9.]+)/i), d=pickNum(t,/d\s*=\s*([0-9.]+)/i), v=pickNum(t,/v\s*=\s*([0-9.]+)/i);
+    if(B!=null) params.B=B; if(d!=null) params.d=d; if(v!=null) params.v=v;
+    return sanitizePlan({mode:'single',modelKey:'hall',title:'霍尔效应 / 磁流体 / 流量计',summary:'识别为洛伦兹力平衡建立横向电场的经典模型。',params,notes});
+  }
+  if(/远距离输电|变压器|中性面|交变电流|交流发电/.test(t)){
+    const mode=/输电|变压器/.test(t)?'trans':'gen';
+    const params={mode};
+    if(mode==='trans'){
+      const P0=pickNum(t,/P0?\s*=\s*([0-9.]+)\s*kW/i), U0=pickNum(t,/U1?\s*=\s*([0-9.]+)\s*V/i), k1=pickNum(t,/升压比?\s*([0-9.]+)/i), Rline=pickNum(t,/R线?\s*=\s*([0-9.]+)/i);
+      if(P0!=null) params.P0=P0; if(U0!=null) params.U0=U0; if(k1!=null){params.k1=k1;params.k2=k1;} if(Rline!=null) params.Rline=Rline;
+    } else {
+      const N=pickNum(t,/N\s*=\s*([0-9]+)/i), B=pickNum(t,/B\s*=\s*([0-9.]+)/i), S=pickNum(t,/S\s*=\s*([0-9.]+)/i), w=pickNum(t,/(?:ω|w)\s*=\s*([0-9.]+)/i);
+      if(N!=null) params.N=N; if(B!=null) params.B=B; if(S!=null) params.S=S; if(w!=null) params.w=w;
+    }
+    return sanitizePlan({mode:'single',modelKey:'acgen',title:'交变电流与远距离输电',summary:mode==='trans'?'识别为理想变压器与远距离输电模型。':'识别为正弦交流发电机模型。',params,notes});
+  }
+  if(/线框|线圈.*磁场|穿[过出]磁场/.test(t)){
+    const params={scene:/水平/.test(t)?'slide':/斜面/.test(t)?'slope':'fall',shape:/三角/.test(t)?'tri':'square'};
+    const L=pickNum(t,/L\s*=\s*([0-9.]+)/i), H=pickNum(t,/H\s*=\s*([0-9.]+)/i), B=pickNum(t,/B\s*=\s*([0-9.]+)/i), R=pickNum(t,/R\s*=\s*([0-9.]+)/i);
+    if(L!=null) params.L=L; if(H!=null) params.H=H; if(B!=null) params.B=B; if(R!=null) params.R=R; if(mGlob) params.m=mGlob; if(v0Glob) params.v0=v0Glob;
+    return sanitizePlan({mode:'single',modelKey:'wireframe',title:'线框进出有界磁场',summary:'识别为线框切割有界磁场模型。',params,notes});
+  }
+  if(/等量异种|等量同种|点电荷|等势面|等势线/.test(t)){
+    const params={q2:/同种/.test(t)?2:-2};
+    return sanitizePlan({mode:'single',modelKey:'pointcharge',title:'点电荷电场与等势面',summary:'识别为双点电荷静电场分布模型。',params,notes});
+  }
+  if(/等效重力/.test(t)){
+    return sanitizePlan({mode:'single',modelKey:'eqgrav',title:'等效重力场',summary:'识别为重力与匀强电场合成等效重力场模型。',params:{},notes});
+  }
+
+  // Conductor rod induction check (including capacitor rail)
   if(/导轨|导体棒|切割磁感线/.test(t)){
-    const params={mode:/两棒|双棒|cd/.test(t)?'two':(/竖直/.test(t)?'v':'h')};
-    const B=pickNum(t,/B\s*=\s*([0-9.]+)/i), L=pickNum(t,/L\s*=\s*([0-9.]+)/i), R=pickNum(t,/R\s*=\s*([0-9.]+)/i);
-    const m1=pickNum(t,/m1?\s*=\s*([0-9.]+)\s*kg/i), F=pickNum(t,/F\s*=\s*([0-9.]+)\s*N/i), mu=pickNum(t,/(?:μ|mu)\s*=\s*([0-9.]+)/i);
-    if(B!=null) params.B=B; if(L!=null) params.L=L; if(R!=null) params.R=R; if(m1!=null) params.m1=m1; if(F!=null) params.F=F; if(mu!=null) params.mu=mu;
+    const isCap=/电容/.test(t);
+    const params={mode:isCap?'cap':(/两棒|双棒|cd/.test(t)?'two':(/竖直/.test(t)?'v':'h'))};
+    const B=pickNum(t,/B\s*=\s*([0-9.]+)/i), L=pickNum(t,/L\s*=\s*([0-9.]+)/i), R=pickNum(t,/R\s*=\s*([0-9.]+)/i), C=pickNum(t,/C\s*=\s*([0-9.]+)/i);
+    const m1=pickNum(t,/m1?\s*=\s*([0-9.]+)\s*kg/i), F=pickNum(t,/F\s*=\s*([0-9.]+)\s*N/i), mu=pickNum(t,/(?:μ|mu)\s*=\s*([0-9.]+)/i), U0=pickNum(t,/U0?\s*=\s*([0-9.]+)/i);
+    if(B!=null) params.B=B; if(L!=null) params.L=L; if(R!=null) params.R=R; if(C!=null) params.C=C; if(U0!=null) params.U0=U0; if(m1!=null) params.m1=m1; if(F!=null) params.F=F; if(mu!=null) params.mu=mu;
     if(v0Glob) params.v0=v0Glob;
-    return sanitizePlan({mode:'single',modelKey:'induction',title:'电磁感应导体棒',summary:'识别为导轨切割磁感线导体棒模型。',params,notes});
+    return sanitizePlan({mode:'single',modelKey:'induction',title:'电磁感应导体棒'+(isCap?'（含容）':''),summary:'识别为导轨切割磁感线导体棒模型。',params,notes});
+  }
+  if(/电容器|液滴/.test(t)&&!/偏转/.test(t)){
+    const mode=/断开|断电/.test(t)?'disc':'conn';
+    const params={mode}; const d=pickNum(t,/d\s*=\s*([0-9.]+)\s*cm/i), er=pickNum(t,/(?:εr?|介电常数)\s*=?\s*([0-9.]+)/i);
+    if(d!=null) params.d=d; if(er!=null) params.er=er;
+    return sanitizePlan({mode:'single',modelKey:'capacitor',title:'电容器动态分析与液滴',summary:'识别为平行板电容器动态分析模型。',params,notes});
   }
 
   // Multi-zone EM combo
@@ -2173,7 +2901,7 @@ function parsePhysicsProblem(rawText){
 }
 
 /* ===================== 框架 ===================== */
-const ORDER=['projectile','incline','conveyor','plank','circle','osc','collision','orbit','efield','bfield','composite','induction'];
+const ORDER=['projectile','incline','conveyor','plank','circle','osc','collision','orbit','pointcharge','capacitor','efield','eqgrav','bfield','composite','cyclotron','hall','induction','wireframe','acgen'];
 let M=null, curKey='', P={}, S=null, curGraph=null, hist=[], running=false, speed=1, lastTs=0, infoT=0;
 let comboState=defaultComboP(), activePresetIdx=-1, refImageUrl=null, modalImageUrl=null, currentPlan=null, camStream=null;
 const $=id=>document.getElementById(id);
@@ -2247,7 +2975,7 @@ function buildControls(){
 }
 function refreshVis(){ for(const c of M.controls) if(c._row) c._row.style.display=(!c.vis||c.vis(P))?'':'none'; }
 function reset(){ S=M.init(P); S.t=0; if(S.done==null) S.done=false; if(!S.msg) S.msg=''; curGraph=typeof M.graph==='function'?M.graph(P):M.graph; hist=[]; record(); drawAll(true); }
-function record(){ if(!curGraph) return; const row=[curGraph.x?curGraph.x(S,P):S.t]; for(const s of curGraph.series) row.push(s[2](S,P)); hist.push(row); if(hist.length>4000) hist=hist.filter((_,i)=>i%2===0); }
+function record(){ if(!curGraph||curGraph.staticData) return; const row=[curGraph.x?curGraph.x(S,P):S.t]; for(const s of curGraph.series) row.push(s[2](S,P)); hist.push(row); if(hist.length>4000) hist=hist.filter((_,i)=>i%2===0); }
 function advance(T){
   if(S.done||!(T>0)) return; let h=S.dt||M.dt||0.001, n=Math.ceil(T/h-1e-9); if(n>80000) n=80000; if(n<1) n=1; h=T/n;
   const tmax=typeof M.tmax==='function'?M.tmax(P):M.tmax;
@@ -2280,11 +3008,13 @@ function drawGraph(){
   if($('graphWrap').classList.contains('collapsed')) return;
   const c=gctx; c.clearRect(0,0,GW,GH); if(!GW) return;
   const G=curGraph; c.font='12px "Microsoft YaHei",sans-serif';
-  if(!G||!hist.length){ c.fillStyle=C.muted; c.fillText('本模型暂无图像',20,30); return; }
+  const isStatic=!!(G&&G.staticData);
+  const data=isStatic?G.staticData(S,P):hist;
+  if(!G||!data||!data.length){ c.fillStyle=C.muted; c.fillText('本模型暂无图像',20,30); return; }
   const L=54,R=16,T=28,B=26,w=GW-L-R,h=GH-T-B;
   let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
-  for(const r of hist){ if(r[0]<x0)x0=r[0]; if(r[0]>x1)x1=r[0]; for(let i=1;i<r.length;i++){ const v=r[i]; if(Number.isFinite(v)){ if(v<y0)y0=v; if(v>y1)y1=v; } } }
-  if(!G.x){ x0=0; x1=Math.max(x1*1.06,3); }
+  for(const r of data){ if(r[0]<x0)x0=r[0]; if(r[0]>x1)x1=r[0]; for(let i=1;i<r.length;i++){ const v=r[i]; if(Number.isFinite(v)){ if(v<y0)y0=v; if(v>y1)y1=v; } } }
+  if(!isStatic&&!G.x){ x0=0; x1=Math.max(x1*1.06,3); }
   if(!(x1>x0)) x1=x0+1;
   if(!Number.isFinite(y0)){ y0=-1; y1=1; }
   y0=Math.min(y0,0); y1=Math.max(y1,0); if(!(y1-y0>1e-9)){ y0-=1; y1+=1; } const pd=(y1-y0)*0.1; y0-=pd; y1+=pd;
@@ -2301,8 +3031,8 @@ function drawGraph(){
       if(m.label){ const tw=c.measureText(m.label).width+8; c.fillStyle='rgba(9,14,24,.88)'; c.strokeStyle=m.color||'rgba(255,209,102,.65)'; c.lineWidth=1; c.fillRect(mx-tw/2,T+3,tw,16); c.strokeRect(mx-tw/2,T+3,tw,16); c.fillStyle=m.color||'#ffd166'; c.fillText(m.label,mx,T+11.5); } } }
     c.restore();
   }
-  G.series.forEach((s,i)=>{ c.strokeStyle=s[1]; c.lineWidth=2; c.beginPath(); let st=false; for(const r of hist){ const v=r[i+1]; if(!Number.isFinite(v)){ st=false; continue; } const px=X(r[0]), py=Y(v); if(st) c.lineTo(px,py); else c.moveTo(px,py); st=true; } c.stroke();
-    const lr=hist[hist.length-1]; if(Number.isFinite(lr[i+1])){ c.fillStyle=s[1]; c.beginPath(); c.arc(X(lr[0]),Y(lr[i+1]),3.5,0,7); c.fill(); } });
+  G.series.forEach((s,i)=>{ c.strokeStyle=s[1]; c.lineWidth=2; c.beginPath(); let st=false; for(const r of data){ const v=r[i+1]; if(!Number.isFinite(v)){ st=false; continue; } const px=X(r[0]), py=Y(v); if(st) c.lineTo(px,py); else c.moveTo(px,py); st=true; } c.stroke();
+    if(!isStatic){ const lr=data[data.length-1]; if(Number.isFinite(lr[i+1])){ c.fillStyle=s[1]; c.beginPath(); c.arc(X(lr[0]),Y(lr[i+1]),3.5,0,7); c.fill(); } } });
   c.textAlign='left'; c.textBaseline='middle'; let lx=L+6; G.series.forEach(s=>{ c.fillStyle=s[1]; c.fillRect(lx,T-15,16,3); c.fillStyle=C.text; c.fillText(s[0],lx+21,T-14); lx+=c.measureText(s[0]).width+40; });
   c.fillStyle=C.muted; c.textAlign='right'; c.fillText(G.xl||'t / s',L+w,T-14);
 }
@@ -2408,7 +3138,7 @@ async function callVisionAI(){
   saveAiCfg(); $('aiStatus').textContent='正在调用视觉 AI 解析题目，请稍候…';
   const sys=`你是高考物理建模助手。请将用户题目解析为严格JSON（不要markdown代码块以外的说明）。
 可选模式：
-1) {"mode":"single","modelKey":"projectile|incline|conveyor|plank|circle|osc|collision|orbit|efield|bfield|composite|induction","title":"...","summary":"...","params":{...},"notes":["..."]}
+1) {"mode":"single","modelKey":"projectile|incline|conveyor|plank|circle|osc|collision|orbit|pointcharge|capacitor|efield|eqgrav|bfield|composite|cyclotron|hall|induction|wireframe|acgen","title":"...","summary":"...","params":{...},"notes":["..."]}
 2) {"mode":"combo_mech","title":"...","summary":"...","combo":{"m":1,"v0":0,"g":9.8,"stages":[{"type":"incline|spring|flat|conveyor|collision|plank|loop|projectile",...}]},"notes":["..."]}
 3) {"mode":"combo_em","title":"...","summary":"...","combo":{"qm":1,"v0":0,"ang":0,"grav":false,"zones":[{"type":"acc|deflect|bfield|circleB|cross|drift",...}]},"notes":["..."]}
 incline字段:{dir:"down"|"up",theta,L,mu}; spring:{k,x0,mu}; flat:{L,mu,F}; conveyor:{L,vb,mu}; collision:{m2,v2,e,follow:"B"|"A"}; plank:{M,L,mu1,mu2,gap}; loop:{R,constr:"rope"|"rod"}; projectile:{h,k};
