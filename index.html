@@ -43,7 +43,7 @@ nav .item .badge{margin-left:auto;font-size:10px;padding:1px 5px;border-radius:6
 .center{display:flex;flex-direction:column;gap:8px;padding:10px;min-width:0;min-height:0}
 .card{background:#090e18;border:1px solid var(--line);border-radius:12px;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
 #stageWrap{flex:1;min-height:240px;background:radial-gradient(circle at 50% 0%,#111c33 0%,#090e18 75%)}
-#graphWrap{height:198px;flex:none}
+#graphWrap{height:206px;flex:none}
 #graphWrap.collapsed{display:none}
 .card canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 
@@ -137,6 +137,8 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
   nav{display:flex;flex-wrap:wrap;gap:2px}
   nav .cat{width:100%}
   #stageWrap{height:410px;flex:none}
+  #graphWrap.g-n2{height:316px}
+  #graphWrap.g-n3{height:444px}
   aside{max-height:520px}
 }
 </style>
@@ -321,7 +323,7 @@ MODELS.projectile={
   info(S,P){ const v=Math.hypot(S.vx,S.vy); return [
     ['时间 t',f(S.t)+' s'],['水平位移 x',f(S.x)+' m'],['高度 y',f(S.y)+' m'],['水平速度 vx',f(S.vx)+' m/s'],['竖直速度 vy',f(S.vy)+' m/s'],['合速度 v',f(v)+' m/s'],['速度方向(与水平)',f(Math.atan2(S.vy,S.vx)/deg,1)+'°'],
     ['§理论值（无阻力）',''],['飞行时间',f(S.tf)+' s'],['水平射程',f(S.range)+' m'],['最高点离地',f(S.maxH)+' m'],['落地速度大小',f(Math.sqrt(P.v0*P.v0+2*P.g*P.h))+' m/s']]; },
-  graph:{series:[['vx (m/s)','#5c9dff',S=>S.vx],['vy (m/s)','#ff9f43',S=>S.vy]]}
+  graph:{series:[['vx','#5c9dff',S=>S.vx,'速度 (m/s)'],['vy','#ff9f43',S=>S.vy,'速度 (m/s)']]}
 };
 
 /* ===================== 2. 斜面滑块 ===================== */
@@ -375,7 +377,7 @@ MODELS.incline={
     ['运动状态',S.state],['时间 t',f(S.t)+' s'],['位置 s（距底端）',f(S.s)+' m'],['速度 v',f(S.v)+' m/s'],['加速度 a',f(S.a)+' m/s²'],['支持力 N',f(S.N)+' N'],['摩擦力 f',f(S.f)+' N'],
     ['§能量',''],['动能 Ek',f(Ek)+' J'],['重力势能 Ep（底端为零）',f(Ep)+' J'],['机械能 E',f(Ek+Ep)+' J'],['摩擦生热 Q',f(S.Q)+' J'],
     ['§判断（F=0 时）',''],['tanθ',f(Math.tan(th),3)],['μ',f(P.mu,3)],['上滑加速度大小',f(G0*(Math.sin(th)+P.mu*Math.cos(th)))+' m/s²'],['下滑加速度大小',P.mu>=Math.tan(th)-1e-12?'不下滑（μ≥tanθ）':f(G0*(Math.sin(th)-P.mu*Math.cos(th)))+' m/s²']]; },
-  graph:{series:[['v (m/s)',C.v,S=>S.v],['a (m/s²)',C.a,S=>S.a]]}
+  graph:{series:[['v',C.v,S=>S.v,'速度 (m/s)'],['a',C.a,S=>S.a,'加速度 (m/s²)']]}
 };
 
 /* ===================== 3. 传送带 ===================== */
@@ -434,7 +436,7 @@ MODELS.conveyor={
     ['摩擦状态',S.kind],['时间 t',f(S.t)+' s'],['物块速度 v',f(S.v)+' m/s'],['传送带速度',f(P.vb)+' m/s'],['加速度 a',f(S.a)+' m/s²'],['物块位置 x',f(S.x)+' m'],
     ['§相对运动与能量',''],['相对位移 Δx',f(S.rel)+' m'],['相对路程',f(S.relPath)+' m'],['痕迹长度',f(Math.min(S.relMax-S.relMin,2*P.L))+' m'],['摩擦生热 Q',f(S.Q)+' J'],['电动机多做的功',f(S.Wm)+' J'],
     ['§判断',''],['μ',f(P.mu,3)],['tanθ',f(Math.tan(th),3)],['共速后能否相对静止',(P.mu>=Math.tan(th)-1e-12)?'能（μ≥tanθ）':'不能（μ<tanθ）']]; },
-  graph:{series:[['物块 v (m/s)',C.v,S=>S.v],['传送带 v (m/s)',C.F,(S,P)=>P.vb]]}
+  graph:{series:[['物块 v',C.v,S=>S.v,'速度 (m/s)'],['传送带 v',C.F,(S,P)=>P.vb,'速度 (m/s)']]}
 };
 
 /* ===================== 4. 板块模型 ===================== */
@@ -510,7 +512,7 @@ MODELS.plank={
       ['§临界',''],['保持相对静止的最大 F',Number.isFinite(Fmax)?f(Fmax)+' N':'木板无法被带动']];
     if(P.mu2===0&&P.F===0) rows.push(['理论共同速度',f((m*P.v1+Mb*P.v2)/(m+Mb))+' m/s']);
     return rows; },
-  graph:{series:[['滑块 v₁ (m/s)','#4f8cff',S=>S.v1],['木板 v₂ (m/s)','#c9a27a',S=>S.v2]]},
+  graph:{series:[['滑块 v₁','#4f8cff',S=>S.v1,'速度 (m/s)'],['木板 v₂','#c9a27a',S=>S.v2,'速度 (m/s)']]},
   tmax:40
 };
 
@@ -571,7 +573,7 @@ MODELS.circle={
     const rows=[['时间 t',f(S.t)+' s'],['位置角 φ（从最低点）',S.mode==='c'?f(ph,1)+'°':'—'],['速度大小 v',f(v)+' m/s'],['离最低点高度',f(S.y+R)+' m'],[P.type==='rope'?'绳拉力 T':'杆对球的力',f(S.T)+' N'+(P.type==='rod'&&S.T<0?'（支持力）':'')],
       ['§临界分析',''],['最高点最小速度',P.type==='rope'?f(Math.sqrt(gR))+' m/s':'0'],['最低点所需最小 v₀',P.type==='rope'?f(Math.sqrt(5*gR))+' m/s':f(Math.sqrt(4*gR))+' m/s'],['理论最高点速度',vb2>=4*gR?f(Math.sqrt(vb2-4*gR))+' m/s':'到不了'],['最低点力',f(P.m*vb2/R+P.m*g)+' N'],['判断',judge]];
     if(extra) rows.push(extra); return rows; },
-  graph:P=>({series:[[(P.type==='rope'?'拉力 T':'杆的力 F')+' (N)',C.T,S=>S.T],['速度 v (m/s)',C.v,(S,P)=>S.mode==='c'?Math.abs(S.w*P.R):Math.hypot(S.vx,S.vy)]]}),
+  graph:P=>({series:[[P.type==='rope'?'拉力 T':'杆的力 F',C.T,S=>S.T,'力 (N)'],['速度 v',C.v,(S,P)=>S.mode==='c'?Math.abs(S.w*P.R):Math.hypot(S.vx,S.vy),'速度 (m/s)']]}),
   tmax:60
 };
 
@@ -638,7 +640,7 @@ MODELS.osc={
     const rows=[['时间 t',f(S.t)+' s'],['位移 x（离平衡位置'+(P.type==='vs'?'，向下为正':'')+'）',f(S.x,3)+' m'],['速度 v',f(S.v,3)+' m/s'],['加速度 a',f(S.a,3)+' m/s²'],['回复力 F=−kx',f(-P.k*S.x,3)+' N'],['§周期',''],['理论 T=2π√(m/k)',f(T0,3)+' s'],['实测周期',f(S.Tm,3)+' s'],['§能量',''],['动能 Ek',f(Ek,3)+' J'],[P.type==='vs'?'势能(平衡位置为零) ½kx²':'弹性势能 ½kx²',f(Ep,3)+' J'],['机械能 E',f(Ek+Ep,3)+' J']];
     if(P.type==='vs') rows.splice(5,0,['平衡时伸长量 mg/k',f(P.m*P.g/P.k,3)+' m'],['当前弹簧弹力',f(P.k*(P.m*P.g/P.k+S.x),3)+' N']);
     return rows; },
-  graph:P=>P.type==='pend'?{series:[['摆角 θ (°)','#ffd166',S=>S.x/deg],['角速度 ω (rad/s)',C.v,S=>S.v]]}:{series:[['位移 x (m)','#ffd166',S=>S.x],['速度 v (m/s)',C.v,S=>S.v]]},
+  graph:P=>P.type==='pend'?{series:[['摆角 θ','#ffd166',S=>S.x/deg,'摆角 (°)'],['角速度 ω',C.v,S=>S.v,'角速度 (rad/s)']]}:{series:[['位移 x','#ffd166',S=>S.x,'位移 (m)'],['速度 v',C.v,S=>S.v,'速度 (m/s)']]},
   tmax:120
 };
 
@@ -700,7 +702,7 @@ MODELS.collision={
       ['§理论预测',''],['能否相碰',dv>0?'能（A 追上 B）':'不能'],['碰后 v₁\'',dv>0?f(v1a)+' m/s':'—'],['碰后 v₂\'',dv>0?f(v2a)+' m/s':'—'],['初动能',f(S.E0)+' J'],['动能损失 ΔEk',dv>0?f(.5*mu*(1-e*e)*dv*dv)+' J':'0']];
     if(P.mode==='spring') rows.push(['共速速度',f(p/(m1+m2))+' m/s'],['最大弹性势能(理论)',f(.5*mu*dv*dv)+' J'],['最大压缩量(理论)',dv>0?f(Math.abs(dv)*Math.sqrt(mu/P.k),3)+' m':'—'],['最大压缩量(实测)',f(S.maxC,3)+' m']);
     return rows; },
-  graph:{series:[['A v₁ (m/s)','#4f8cff',S=>S.v1],['B v₂ (m/s)','#ff9f43',S=>S.v2]]},
+  graph:{series:[['A v₁','#4f8cff',S=>S.v1,'速度 (m/s)'],['B v₂','#ff9f43',S=>S.v2,'速度 (m/s)']]},
   tmax:30
 };
 
@@ -757,7 +759,7 @@ MODELS.orbit={
     ['飞行时间',fmtTime(S.t)],['高度 h',f((el.r-RE)/1e3,0)+' km'],['速度 v',f(el.v/1e3,3)+' km/s'],['该处圆轨道速度',f(Math.sqrt(GM/el.r)/1e3,3)+' km/s'],['向心加速度 GM/r²',f(GM/el.r/el.r,3)+' m/s²'],
     ['§轨道参数',''],['类型',el.E>=0?'逃逸（抛物线/双曲线）':el.e<0.005?'圆':'椭圆'],['偏心率 e',f(el.e,3)],['近地点高度',f((el.rp-RE)/1e3,0)+' km'+(el.rp<RE?'（低于地面!）':'')],['远地点高度',el.E<0?f((el.ra-RE)/1e3,0)+' km':'∞'],['周期 T',el.E<0?fmtTime(el.T):'—'],['机械能（每千克）',f(el.E/1e6,2)+' MJ'],
     ['§参考',''],['第一宇宙速度','7.9 km/s'],['第二宇宙速度','11.2 km/s'],['该处逃逸速度',f(Math.sqrt(2*GM/el.r)/1e3,2)+' km/s'],['点火次数',S.burns.length+' 次']]; },
-  graph:{x:S=>S.t/3600,xl:'t / h',series:[['速度 v (km/s)',C.v,S=>Math.hypot(S.vx,S.vy)/1e3],['高度 h (10³km)','#ffd166',S=>(Math.hypot(S.x,S.y)-RE)/1e6]]},
+  graph:{x:S=>S.t/3600,xl:'t / h',series:[['速度 v',C.v,S=>Math.hypot(S.vx,S.vy)/1e3,'速度 (km/s)'],['高度 h','#ffd166',S=>(Math.hypot(S.x,S.y)-RE)/1e6,'高度 (10³km)']]},
   tfmt:S=>'t = '+fmtTime(S.t)
 };
 
@@ -820,7 +822,7 @@ MODELS.efield={
     return [['粒子',S.pt.n],['真实时间',f(S.tr*1e9,3)+' ns'],['入射速度 v₀',f(S.v0,0)+' m/s'],['板间运动时间',f(S.tin*1e9,3)+' ns'],['板间加速度 a',f(Math.abs(S.ay),0)+' m/s²'],
       ['§偏转结果',''],['出射偏移 y',S.hit?'打板':f(Math.abs(y)*100,3)+' cm'],['理论 U₂L²/(4dU₁)',f(Math.abs(P.U2)*P.L*P.L/(4*P.d*P.U1),3)+' cm'],['偏转角 tanθ',f(Math.abs(tanT),3)],['屏上偏移 Y',S.hit?'—':f(Math.abs(Y)*100,3)+' cm'],['偏转灵敏度 Y/U₂',S.hit||!P.U2?'—':f(Math.abs(Y)*100/Math.abs(P.U2),4)+' cm/V'],['偏转电场做功',f(dE,1)+' eV'],
       ['§临界',''],['能射出的最大 |U₂|',f(2*P.d*P.d*P.U1/(P.L*P.L),1)+' V'],['结果',S.hit?'打在极板上':'从极板间射出']]; },
-  graph:{x:S=>S.x*100,xl:'x / cm',series:[['偏移 y (cm)','#ffd166',S=>S.y*100]]},
+  graph:{x:S=>S.x*100,xl:'x / cm',series:[['偏移 y','#ffd166',S=>S.y*100,'偏移量 (cm)']]},
   tfmt:S=>'真实时间 t = '+f(S.tr*1e9,3)+' ns（动画已极度放慢）'
 };
 
@@ -901,7 +903,7 @@ MODELS.bfield={
       if(P.bd==='strip'&&p.cen){ const depth=p.cen[0]+p.rr; rows.push(['场中最大深度',f(Math.min(depth,P.size),3)+' m'],['能否从右边界射出',depth>P.size?'能':'不能（返回左边界）'],['临界速率（该方向）',f(P.v*P.size/depth,3)+' m/s']); }
     } else { const ex=S.ps.filter(p=>p.exited).length; rows.push(['§粒子束',''],['粒子数',S.ps.length+''],['已射出磁场',ex+' 个'],['半径范围',P.beam==='scale'?f(S.r*0.2,2)+' ~ '+f(S.r*2,2)+' m':f(S.r,3)+' m（相同）']); if(P.bd==='circle'&&P.beam==='rot') rows.push(['磁聚焦条件 r=R',Math.abs(S.r-P.size)<1e-6?'满足 → 平行出射':'不满足']); }
     return rows; },
-  graph:{series:[['vx (m/s)','#5c9dff',S=>S.ps[0].vx],['vy (m/s)','#ff9f43',S=>S.ps[0].vy]]}
+  graph:{series:[['vx','#5c9dff',S=>S.ps[0].vx,'速度 (m/s)'],['vy','#ff9f43',S=>S.ps[0].vy,'速度 (m/s)']]}
 };
 
 /* ===================== 11. 复合场与组合场 ===================== */
@@ -951,7 +953,7 @@ MODELS.composite={
     if(P.lay==='acc'){ const v1=Math.sqrt(Math.max(0,P.v0*P.v0+2*P.qm*P.E*P.a)); rows.push(['出电场速度',f(v1)+' m/s'],['磁场中半径',P.B?f(v1/Math.abs(P.qm*P.B))+' m':'—']); }
     if(P.lay==='eb'&&P.v0>0){ const t=P.a/P.v0, vy=P.qm*P.E*t; rows.push(['出电场速度',f(Math.hypot(P.v0,vy))+' m/s'],['出电场偏角',f(Math.atan2(vy,P.v0)/deg,1)+'°'],['出电场偏移',f(.5*P.qm*P.E*t*t)+' m']); }
     return rows; },
-  graph:{series:[['vx (m/s)','#5c9dff',S=>S.vx],['vy (m/s)','#ff9f43',S=>S.vy],['v (m/s)',C.v,S=>Math.hypot(S.vx,S.vy)]]}
+  graph:{series:[['vx','#5c9dff',S=>S.vx,'速度 (m/s)'],['vy','#ff9f43',S=>S.vy,'速度 (m/s)'],['速率 v',C.v,S=>Math.hypot(S.vx,S.vy),'速度 (m/s)']]}
 };
 
 /* ===================== 12. 电磁感应导体棒 ===================== */
@@ -1070,7 +1072,7 @@ MODELS.induction={
     if(P.mode!=='v') rows.push(['恒力做功 W_F',f(S.WF,3)+' J']);
     if(P.mode==='h'&&P.mu>0) rows.push(['摩擦生热',f(S.Qf,3)+' J']);
     return rows; },
-  graph:P=>P.mode==='two'?{series:[['ab v₁ (m/s)',C.v,S=>S.v1],['cd v₂ (m/s)','#ffcf5c',S=>S.v2],['I (A)','#c77dff',S=>S.I]]}:P.mode==='cap'?{series:[['v (m/s)',C.v,S=>S.v1],['Uc (V)','#22d3a6',S=>S.Uc],['I (A)','#c77dff',S=>S.I]]}:{series:[['v (m/s)',C.v,S=>S.v1],['I (A)','#c77dff',S=>S.I],['a (m/s²)','#ffd166',S=>S.a1]]}
+  graph:P=>P.mode==='two'?{series:[['ab v₁',C.v,S=>S.v1,'速度 (m/s)'],['cd v₂','#ffcf5c',S=>S.v2,'速度 (m/s)'],['电流 I','#c77dff',S=>S.I,'电流 (A)']]}:P.mode==='cap'?{series:[['速度 v',C.v,S=>S.v1,'速度 (m/s)'],['电压 Uc','#22d3a6',S=>S.Uc,'电容电压 (V)'],['电流 I','#c77dff',S=>S.I,'电流 (A)']]}:{series:[['速度 v',C.v,S=>S.v1,'速度 (m/s)'],['电流 I','#c77dff',S=>S.I,'电流 (A)'],['加速度 a','#ffd166',S=>S.a1,'加速度 (m/s²)']]}
 };
 
 /* ===================== 12b. 点电荷电场与等势面 ===================== */
@@ -1218,11 +1220,11 @@ MODELS.pointcharge={
       ['§中点(0,0)',''],['中点场强',f(Math.hypot(...pcField(P,0,0).slice(0,2)))+' kV/m'],['中点电势',f(pcField(P,0,0)[2])+' kV']];
   },
   graph:P=>{
-    if(P.gmode==='mid') return {xl:'y / m（中垂线 x=0）',series:[['E (kV/m)','#ffd166'], ['φ (kV)','#5c9dff']],
+    if(P.gmode==='mid') return {xl:'y / m（中垂线 x=0）',series:[['场强 E','#ffd166',null,'场强 (kV/m)'],['电势 φ','#5c9dff',null,'电势 (kV)']],
       staticData:(S,P)=>{ const rows=[]; for(let i=0;i<=120;i++){ const y=-3+6*i/120; const [ex,ey,phi]=pcField(P,0,y); rows.push([y,Math.min(Math.hypot(ex,ey),80),clamp(phi,-80,80)]); } return rows; }};
-    if(P.gmode==='axis') return {xl:'x / m（连线 y=0）',series:[['Ex (kV/m)','#ffd166'], ['φ (kV)','#5c9dff']],
+    if(P.gmode==='axis') return {xl:'x / m（连线 y=0）',series:[['场强 Ex','#ffd166',null,'场强 (kV/m)'],['电势 φ','#5c9dff',null,'电势 (kV)']],
       staticData:(S,P)=>{ const rows=[]; for(let i=0;i<=160;i++){ const x=-4+8*i/160; const [ex,,phi,r1,r2]=pcField(P,x,0); if(r1<0.25||r2<0.25) rows.push([x,NaN,NaN]); else rows.push([x,clamp(ex,-80,80),clamp(phi,-80,80)]); } return rows; }};
-    return {series:[['相对动能',C.v,S=>0.5*(S.vx*S.vx+S.vy*S.vy)/0.22],['电势能 q₀φ','#c77dff',(S,P)=>(+P.q0)*S.phi]]};
+    return {series:[['相对动能 Ek',C.v,S=>0.5*(S.vx*S.vx+S.vy*S.vy)/0.22,'能量 (归一)'],['电势能 q₀φ','#c77dff',(S,P)=>(+P.q0)*S.phi,'能量 (归一)']]};
   },
   tmax:25
 };
@@ -1311,7 +1313,7 @@ MODELS.capacitor={
     ['板间场强 E',f(S.E,0)+' V/m'],['相对场强 E/E₀',f(S.E/S.E0,3)+' 倍'],['液滴加速度 a',f(S.a,2)+' m/s²'],['液滴状态',Math.abs(S.a)<1e-6?'静止平衡':S.a>0?'向上加速':'向下加速'],
     ['§P点电势（下板接地）',''],['P 点高度占比',P.ppos+'%'],['P 点电势 φP',S.inP?f(S.phiP,1)+' V':'在极板外'],
     ['§说明',''],['断开电源改 d',P.mode==='disc'?'E 与 d 无关（恒定）':'接电源时 E=U/d']]; },
-  graph:{series:[['液滴位移 Δy (cm)','#22d3a6',S=>S.y],['速度 v (m/s)','#ffd166',S=>S.v]]},
+  graph:{series:[['位移 Δy','#22d3a6',S=>S.y,'液滴位移 (cm)'],['速度 v','#ffd166',S=>S.v,'速度 (m/s)']]},
   tmax:20
 };
 
@@ -1389,7 +1391,7 @@ MODELS.eqgrav={
   info(S,P){ const v=Math.hypot(S.vx,S.vy), gp=S.gp, R=P.R;
     return [['时间 t',f(S.t)+' s'],['速率 v',f(v)+' m/s'],[P.type==='rod'?'杆的力':'拉力 T',f(S.T)+' N'],['等效 g\'',f(gp)+' m/s²'],['等效偏角 α',f(S.alpha/deg,1)+'°'],
       ['§临界值',''],['等效最高点最小速',P.type==='rope'?f(Math.sqrt(gp*R))+' m/s':'0'],['等效最低点最小 v₀',P.type==='rope'?f(Math.sqrt(5*gp*R))+' m/s':f(2*Math.sqrt(gp*R))+' m/s'],['等效小角周期',gp>1e-5?f(2*Math.PI*Math.sqrt(R/gp),3)+' s':'∞']]; },
-  graph:P=>({series:[[(P.type==='rod'?'杆力 F':'拉力 T')+' (N)',C.T,S=>S.T],['速率 v (m/s)',C.v,S=>Math.hypot(S.vx,S.vy)]]}),
+  graph:P=>({series:[[P.type==='rod'?'杆力 F':'拉力 T',C.T,S=>S.T,'力 (N)'],['速率 v',C.v,S=>Math.hypot(S.vx,S.vy),'速度 (m/s)']]}),
   tmax:45
 };
 
@@ -1454,7 +1456,7 @@ MODELS.cyclotron={
   info(S,P){ const v=Math.hypot(S.vx,S.vy), Ek=0.5*v*v, EkMax=0.5*(P.qm*P.B*P.R)**2, nEst=Math.round(EkMax/(P.qm*P.U));
     return [['时间 t',f(S.t)+' s'],['当前速率 v',f(v)+' m/s'],['当前半径 r',f(Math.hypot(S.x,S.y),3)+' m'],['加速次数',S.nAcc+' 次'],['当前比动能 Ek/m',f(Ek,2)+' J/kg'],
       ['§理论值',''],['最大比动能 ½(qBR/m)²',f(EkMax,2)+' J/kg'],['回旋周期 T=2πm/(qB)',f(S.Tc,3)+' s'],['理论加速次数≈',nEst+' 次'],['频率匹配',Math.abs(P.fratio-1)<1e-6?'同步共振':'失步 ('+P.fratio+'×)']]; },
-  graph:{series:[['比动能 Ek/m','#ffd166',S=>0.5*(S.vx*S.vx+S.vy*S.vy)],['半径 r (m)',C.v,S=>Math.hypot(S.x,S.y)]]},
+  graph:{series:[['比动能 Ek/m','#ffd166',S=>0.5*(S.vx*S.vx+S.vy*S.vy),'比动能 (J/kg)'],['半径 r',C.v,S=>Math.hypot(S.x,S.y),'半径 (m)']]},
   tmax:60
 };
 
@@ -1536,7 +1538,7 @@ MODELS.hall={
     if(P.mode.startsWith('hall')) rows.push(['载流子类型',P.mode==='hall_e'?'自由电子 (−,向左)':'空穴 (+,向右)'],['板宽 d',P.d+' m'],['厚度 b',P.b+' mm']);
     return rows;
   },
-  graph:{series:[['电压 U (V)','#22d3a6',S=>S.U],['稳态 Bvd (V)','#ffd166',(S,P)=>Math.abs(P.B)*P.v*P.d]]},
+  graph:{series:[['电压 U','#22d3a6',S=>S.U,'电压 (V)'],['稳态 Bvd','#ffd166',(S,P)=>Math.abs(P.B)*P.v*P.d,'电压 (V)']]},
   tmax:20
 };
 
@@ -1618,7 +1620,7 @@ MODELS.wireframe={
     txt(`当前阶段：${S.stage}   |   有效切割长度 L有 = ${f(Math.abs(S.Leff),2)} m`,20,80,'#ffd166',12.5);
   },
   info(S,P){ return [['阶段',S.stage],['时间 t',f(S.t)+' s'],['位置 s',f(S.s)+' m'],['速度 v',f(S.v)+' m/s'],['有效长度 L有',f(S.Leff)+' m'],['感应电流 I',f(S.I)+' A'],['安培力 F安',f(S.FA)+' N'],['累计焦耳热 Q',f(S.Q,3)+' J']]; },
-  graph:{series:[['速度 v (m/s)',C.v,S=>S.v],['感应电流 I (A)','#ffd166',S=>S.I]]},
+  graph:{series:[['速度 v',C.v,S=>S.v,'速度 (m/s)'],['电流 I','#ffd166',S=>S.I,'感应电流 (A)']]},
   tmax:20
 };
 
@@ -1641,7 +1643,7 @@ MODELS.acgen={
   ],
   presets:[['发电机·从中性面开始',{mode:'gen',N:50,B:0.5,S:0.2,w:4,start:'neutral',R:10}],['发电机·垂直中性面开始',{mode:'gen',N:50,B:0.5,S:0.2,w:4,start:'perp',R:10}],['远距离输电·10倍升压',{mode:'trans',P0:100,U0:250,k1:10,Rline:10,k2:10}],['远距离输电·不升压(损耗极大!)',{mode:'trans',P0:100,U0:250,k1:1,Rline:10,k2:1}],['远距离输电·20倍特高压',{mode:'trans',P0:100,U0:250,k1:20,Rline:10,k2:20}]],
   theory:`<b>正弦交变电流</b>：峰值 <b>E<sub>m</sub>=NBSω</b>，有效值 <b>E=E<sub>m</sub>/√2</b>（计算热效应、电表示数一律用有效值！）。<br><b>中性面</b>（线圈 ⊥ B）：磁通量 Φ 最大，感应电动势 e=0，电流方向在此发生反转。<br><b>远距离输电</b>：U₁/U₂=n₁/n₂，输电电流 I线=P₀/U₂，<b>P损=I线²R线=(P₀/U₂)²R线</b>——电压提高 n 倍，损耗降至 <b>1/n²</b>！用户电压 U₄=(U₂−I线R线)·(n₄/n₃)。`,
-  init(P){ return {theta:P.start==='perp'?Math.PI/2:0,e:0,phi:0,ph:0}; },
+  init(P){ const th=P.start==='perp'?Math.PI/2:0; return {theta:th,e:P.N*P.B*P.S*P.w*Math.sin(th),phi:P.B*P.S*Math.cos(th),ph:0}; },
   step(S,P,dt){
     if(P.mode==='gen'){
       S.theta=(P.start==='perp'?Math.PI/2:0)+P.w*S.t;
@@ -1716,8 +1718,8 @@ MODELS.acgen={
     return [['输电电压 U₂',f(U2,0)+' V'],['输电电流 I线',f(I2,2)+' A'],['线路电压降 ΔU',f(Uloss,1)+' V'],['线路损耗 P损',f(Ploss/1000,2)+' kW'],['降压前 U₃',f(U3,1)+' V'],['用户电压 U₄',f(U4,1)+' V'],['用户功率 P用',f(Puser/1000,2)+' kW'],['输电效率 η',f(Puser/P0*100,2)+'%']];
   },
   graph:P=>P.mode==='gen'
-    ?{series:[['电动势 e (V)','#ffd166',S=>S.e],['Φ×100 (×10⁻²Wb)','#5c9dff',S=>S.phi*100]]}
-    :{xl:'升压比 k₁ (n₂/n₁)',series:[['效率 η (%)','#22d3a6'],['线损 P损 (kW)','#ff6b7a']],
+    ?{series:[['电动势 e','#ffd166',S=>S.e,'电动势 (V)'],['磁通量 Φ','#5c9dff',S=>S.phi,'磁通量 (Wb)']]}
+    :{xl:'升压比 k₁ (n₂/n₁)',series:[['效率 η','#22d3a6',null,'效率 (%)'],['线损 P损','#ff6b7a',null,'线损功率 (kW)']],
       markers:(S,P)=>[{x:P.k1,label:`当前 ${P.k1}×`,color:'#ffd166'}],
       staticData:(S,P)=>{ const rows=[], P0=P.P0*1000; for(let k=1;k<=40;k++){ const I=P0/(P.U0*k), Pl=Math.min(P0,I*I*P.Rline); rows.push([k,(P0-Pl)/P0*100,Pl/1000]); } return rows; }},
   tmax:25
@@ -1829,7 +1831,7 @@ MODELS.atwood={
     else rows.push(['绳张力 T',f(S.T,2)+' N'],['m₁g / m₂g',`${f(P.m1*G0,1)} / ${f(P.m2*G0,1)} N`]);
     return rows;
   },
-  graph:{series:[['速度 v (m/s)',C.v,S=>S.v],['加速度 a (m/s²)','#ffd166',S=>S.a]]},
+  graph:{series:[['速度 v',C.v,S=>S.v,'速度 (m/s)'],['加速度 a','#ffd166',S=>S.a,'加速度 (m/s²)']]},
   tmax:12
 };
 
@@ -1894,7 +1896,7 @@ MODELS.carstart={
     txt(S.phase===1?'阶段①：恒加速度匀加速（P 线性增大）':'阶段②：恒定额定功率（a 逐渐减小 → 趋于 vm）',20,80,S.phase===1?'#22d3a6':'#ffd166',12.5);
   },
   info(S,P){ return [['阶段',S.phase===1?'① 匀加速':'② 恒功率变加速'],['时间 t',f(S.t)+' s'],['瞬时速度 v',f(S.v)+' m/s'],['最大速度 vm=P额/f',f(S.vm)+' m/s'],['瞬时加速度 a',f(S.a,3)+' m/s²'],['牵引力 F',f(S.F,0)+' N'],['当前功率 P',f(S.Pnow/1000,1)+' kW'],['达额定功率时间 t₁',S.t1!=null?f(S.t1)+' s':'—'],['阶段末速 v₁',S.v1?f(S.v1)+' m/s':'—']]; },
-  graph:{series:[['速度 v (m/s)',C.v,S=>S.v],['功率 P (kW)','#ffd166',S=>S.Pnow/1000]],markers:S=>S.markers},
+  graph:{series:[['速度 v',C.v,S=>S.v,'速度 (m/s)'],['功率 P','#ffd166',S=>S.Pnow/1000,'功率 (kW)']],markers:S=>S.markers},
   tmax:60
 };
 
@@ -1989,7 +1991,7 @@ MODELS.manboat={
     const vc=P.mb*P.vb0/(P.mb+P.Mb), Qmax=0.5*P.mb*P.vb0*P.vb0*P.Mb/(P.mb+P.Mb);
     return [['时间 t',f(S.t,4)+' s'],['子弹速度 v₁',f(S.v1,2)+' m/s'],['木块速度 v₂',f(S.v2,2)+' m/s'],['理论共速 v共',f(vc,2)+' m/s'],['穿透深度',f(S.depth,3)+' / '+P.dL+' m'],['摩擦生热 Q',f(S.Q,1)+' J'],['嵌入最大损耗',f(Qmax,1)+' J']];
   },
-  graph:P=>P.mode==='boat'?{series:[['人位移 s人 (m)',C.v,S=>S.sMan],['船位移 s船 (m)','#ffa94d',S=>S.sBoat]]}:{series:[['子弹 v₁ (m/s)','#ffd166',S=>S.v1],['木块 v₂ (m/s)',C.v,S=>S.v2]]},
+  graph:P=>P.mode==='boat'?{series:[['人位移 s人',C.v,S=>S.sMan,'位移 (m)'],['船位移 s船','#ffa94d',S=>S.sBoat,'位移 (m)']]}:{series:[['子弹 v₁','#ffd166',S=>S.v1,'速度 (m/s)'],['木块 v₂',C.v,S=>S.v2,'速度 (m/s)']]},
   tmax:12
 };
 
@@ -2080,9 +2082,9 @@ MODELS.mechwave={
     return [['时间 t',f(S.t)+' s'],['r₁ / r₂',`${f(r1,2)} / ${f(r2,2)} m`],['波程差 Δr',f(dr,3)+' m'],['Δr / λ',f(dr/P.lam,3)],['波源相位',P.phase==='same'?'同相':'反相']];
   },
   graph:P=>P.mode==='travel'
-    ?{series:[['yP (m)','#ff6b7a',S=>S.yP],['vP (m/s)','#ffd166',S=>S.vP]]}
-    :{series:[['y₁ (m)','#5c9dff',(S,P)=>Math.sin(2*Math.PI*(S.t/P.T-Math.hypot(P.px+P.d/2,P.py)/P.lam))],
-              ['y合 (m)','#ffd166',(S,P)=>Math.sin(2*Math.PI*(S.t/P.T-Math.hypot(P.px+P.d/2,P.py)/P.lam))+Math.sin(2*Math.PI*(S.t/P.T-Math.hypot(P.px-P.d/2,P.py)/P.lam)+(P.phase==='opp'?Math.PI:0))]]},
+    ?{series:[['位移 yP','#ff6b7a',S=>S.yP,'位移 (m)'],['速度 vP','#ffd166',S=>S.vP,'速度 (m/s)']]}
+    :{series:[['分波 y₁','#5c9dff',(S,P)=>Math.sin(2*Math.PI*(S.t/P.T-Math.hypot(P.px+P.d/2,P.py)/P.lam)),'位移 (m)'],
+              ['合波 y合','#ffd166',(S,P)=>Math.sin(2*Math.PI*(S.t/P.T-Math.hypot(P.px+P.d/2,P.py)/P.lam))+Math.sin(2*Math.PI*(S.t/P.T-Math.hypot(P.px-P.d/2,P.py)/P.lam)+(P.phase==='opp'?Math.PI:0)),'位移 (m)']]},
   tmax:30
 };
 
@@ -2204,11 +2206,11 @@ MODELS.refract={
     return [['顶角 A',P.apex+'°'],['折射率 n',P.n],['临界角 C',f(crit,2)+'°'],['全反射棱镜条件',P.n>=Math.SQRT2?'满足 (n≥√2)':'不满足']];
   },
   graph:P=>{
-    if(P.mode==='semi') return {xl:'入射角 i (°)',series:[['折射角 r (°)','#ffd166']],markers:(S,P)=>[{x:P.i,label:`i=${P.i}°`,color:'#22d3a6'},{x:Math.asin(1/P.n)/deg,label:'C',color:'#ff6b7a'}],
+    if(P.mode==='semi') return {xl:'入射角 i (°)',series:[['折射角 r','#ffd166',null,'折射角 (°)']],markers:(S,P)=>[{x:P.i,label:`i=${P.i}°`,color:'#22d3a6'},{x:Math.asin(1/P.n)/deg,label:'C',color:'#ff6b7a'}],
       staticData:(S,P)=>{ const rows=[]; for(let i=0;i<=85;i++){ const rc=refractCalc(i,P.n,'g2a'); rows.push([i,rc.tir?NaN:rc.r]); } return rows; }};
-    if(P.mode==='slab') return {xl:'入射角 i (°)',series:[['侧移 Δx (cm)','#22d3a6']],markers:(S,P)=>[{x:P.i,label:`i=${P.i}°`,color:'#ffd166'}],
+    if(P.mode==='slab') return {xl:'入射角 i (°)',series:[['侧移 Δx','#22d3a6',null,'侧移 (cm)']],markers:(S,P)=>[{x:P.i,label:`i=${P.i}°`,color:'#ffd166'}],
       staticData:(S,P)=>{ const rows=[]; for(let i=0;i<=85;i++){ const rc=refractCalc(i,P.n,'a2g'); rows.push([i,P.d*Math.sin((i-rc.r)*deg)/Math.cos(rc.r*deg)]); } return rows; }};
-    return {xl:'入射角 i (°)',series:[['折射角 r₁ (°)','#5c9dff']],markers:(S,P)=>[{x:P.i,label:`i=${P.i}°`,color:'#ffd166'}],
+    return {xl:'入射角 i (°)',series:[['折射角 r₁','#5c9dff',null,'折射角 (°)']],markers:(S,P)=>[{x:P.i,label:`i=${P.i}°`,color:'#ffd166'}],
       staticData:(S,P)=>{ const rows=[]; for(let i=0;i<=85;i++) rows.push([i,Math.asin(Math.sin(i*deg)/P.n)/deg]); return rows; }};
   },
   tmax:100
@@ -2282,9 +2284,9 @@ MODELS.optics_sphere={
     return [['入射角 i',f(i/deg,2)+'°'],['折射角 r',f(r/deg,2)+'°'],['总偏向角 δ',f(2*(i-r)/deg,2)+'°'],['弦长 2Rcosr',f(2*P.R*Math.cos(r),2)+' cm']];
   },
   graph:P=>P.mode==='fiber'
-    ?{xl:'端面入射角 i₀ (°)',series:[['侧壁角 α (°)','#22d3a6'],['临界角 C (°)','#ff6b7a']],markers:(S,P)=>[{x:P.i0,label:`i₀=${P.i0}°`,color:'#ffd166'}],
+    ?{xl:'端面入射角 i₀ (°)',series:[['侧壁角 α','#22d3a6',null,'角度 (°)'],['临界角 C','#ff6b7a',null,'角度 (°)']],markers:(S,P)=>[{x:P.i0,label:`i₀=${P.i0}°`,color:'#ffd166'}],
       staticData:(S,P)=>{ const n2=Math.min(P.n2,P.n1-0.02), C=Math.asin(n2/P.n1)/deg, rows=[]; for(let i=0;i<=85;i++) rows.push([i,90-Math.asin(Math.sin(i*deg)/P.n1)/deg,C]); return rows; }}
-    :{xl:'偏心距 h/R',series:[['偏向角 δ (°)','#ffd166']],markers:(S,P)=>[{x:P.h,label:`${P.h}`,color:'#22d3a6'}],
+    :{xl:'偏心距 h/R',series:[['偏向角 δ','#ffd166',null,'偏向角 (°)']],markers:(S,P)=>[{x:P.h,label:`${P.h}`,color:'#22d3a6'}],
       staticData:(S,P)=>{ const rows=[]; for(let i=1;i<=95;i++){ const h=i/100, ii=Math.asin(h), rr=Math.asin(h/P.n1); rows.push([h,2*(ii-rr)/deg]); } return rows; }},
   tmax:100
 };
@@ -2348,7 +2350,7 @@ MODELS.doubleslit={
     const dxMm=P.L*P.lam*1e-3/P.d;
     return [['模式',P.mode==='ds'?'双缝干涉':'单缝衍射'],['光源',P.light==='white'?'白光':'λ = '+P.lam+' nm'],['缝距/缝宽',P.d+' mm'],['缝屏距 L',P.L+' m'],[P.mode==='ds'?'条纹间距 Δx':'中央亮纹宽',f(P.mode==='ds'?dxMm:2*dxMm,3)+' mm']];
   },
-  graph:{xl:'屏位置 y (mm)',series:[['光强 I/I₀','#22d3a6']],
+  graph:{xl:'屏位置 y (mm)',series:[['光强 I/I₀','#22d3a6',null,'相对光强']],
     staticData:(S,P)=>{
       const rows=[], isDs=P.mode==='ds';
       for(let i=0;i<=180;i++){
@@ -2441,11 +2443,11 @@ MODELS.thinfilm={
     return [['波长 λ',P.lam+' nm'],['折射率 n',P.n],['最大厚度',P.hmax+' μm'],['平整度',P.defect==='none'?'平整':P.defect==='dip'?'凹陷':'凸起']];
   },
   graph:P=>{
-    if(P.mode==='ar') return {xl:'膜厚 d (nm)',series:[['相对反射率 (%)','#ff6b7a']],markers:(S,P)=>[{x:P.dar,label:`d=${P.dar}`,color:'#ffd166'},{x:P.lam/(4*P.n),label:'λ/4n',color:'#22d3a6'}],
+    if(P.mode==='ar') return {xl:'膜厚 d (nm)',series:[['反射率 R','#ff6b7a',null,'相对反射率 (%)']],markers:(S,P)=>[{x:P.dar,label:`d=${P.dar}`,color:'#ffd166'},{x:P.lam/(4*P.n),label:'λ/4n',color:'#22d3a6'}],
       staticData:(S,P)=>{ const rows=[]; for(let d=0;d<=400;d+=4) rows.push([d,50*(1+Math.cos(4*Math.PI*P.n*d/P.lam))]); return rows; }};
-    if(P.mode==='newton') return {xl:'径向 r (mm)',series:[['光强 I/I₀','#22d3a6']],
+    if(P.mode==='newton') return {xl:'径向 r (mm)',series:[['光强 I/I₀','#22d3a6',null,'相对光强']],
       staticData:(S,P)=>{ const rows=[]; for(let i=0;i<=180;i++){ const r=2.5*i/180, hNm=(r*r*1e-6/(2*P.R))*1e9; rows.push([r,Math.pow(Math.sin(2*Math.PI*P.n*hNm/P.lam),2)]); } return rows; }};
-    return {xl:'劈尖位置 x/L',series:[['光强 I/I₀','#ffd166']],
+    return {xl:'劈尖位置 x/L',series:[['光强 I/I₀','#ffd166',null,'相对光强']],
       staticData:(S,P)=>{ const rows=[]; for(let i=0;i<=160;i++){ const u=i/160, hNm=P.hmax*u*1000; rows.push([u,Math.pow(Math.sin(2*Math.PI*P.n*hNm/P.lam),2)]); } return rows; }};
   },
   tmax:100
@@ -3275,8 +3277,8 @@ MODELS.combo={
   },
   graph(P){
     return P.domain==='em'
-      ?{series:[['vx (m/s)','#5c9dff',S=>S.vx],['vy (m/s)','#ff9f43',S=>S.vy],['v (m/s)',C.v,S=>Math.hypot(S.vx,S.vy)]],markers:(S)=>S.markers}
-      :{series:[['速率 v (m/s)',C.v,S=>Math.hypot(S.vx,S.vy)],['动能 Ek (J)','#ffd166',S=>S.EkNow]],markers:(S)=>S.markers};
+      ?{series:[['vx','#5c9dff',S=>S.vx,'速度 (m/s)'],['vy','#ff9f43',S=>S.vy,'速度 (m/s)'],['速率 v',C.v,S=>Math.hypot(S.vx,S.vy),'速度 (m/s)']],markers:(S)=>S.markers}
+      :{series:[['速率 v',C.v,S=>Math.hypot(S.vx,S.vy),'速度 (m/s)'],['动能 Ek','#ffd166',S=>S.EkNow,'动能 (J)']],markers:(S)=>S.markers};
   },
   tmax:45
 };
@@ -3587,7 +3589,27 @@ function buildControls(){
   refreshVis();
 }
 function refreshVis(){ for(const c of M.controls) if(c._row) c._row.style.display=(!c.vis||c.vis(P))?'':'none'; }
-function reset(){ S=M.init(P); S.t=0; if(S.done==null) S.done=false; if(!S.msg) S.msg=''; curGraph=typeof M.graph==='function'?M.graph(P):M.graph; hist=[]; record(); drawAll(true); }
+function graphGroups(G){
+  if(!G||!G.series||!G.series.length) return [];
+  const map=new Map(), out=[];
+  G.series.forEach((s,idx)=>{
+    const key=s[3]||'_all';
+    let grp=map.get(key);
+    if(!grp){ grp={key,title:s[3]||'',items:[]}; map.set(key,grp); out.push(grp); }
+    grp.items.push({s,idx});
+  });
+  return out;
+}
+function rrect(c,x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);
+  c.beginPath();
+  c.moveTo(x+r,y); c.lineTo(x+w-r,y); c.quadraticCurveTo(x+w,y,x+w,y+r);
+  c.lineTo(x+w,y+h-r); c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  c.lineTo(x+r,y+h); c.quadraticCurveTo(x,y+h,x,y+h-r);
+  c.lineTo(x,y+r); c.quadraticCurveTo(x,y,x+r,y);
+  c.closePath();
+}
+function reset(){ S=M.init(P); S.t=0; if(S.done==null) S.done=false; if(!S.msg) S.msg=''; curGraph=typeof M.graph==='function'?M.graph(P):M.graph; const gn=graphGroups(curGraph).length; const gw=$('graphWrap'); gw.classList.remove('g-n2','g-n3'); if(gn===2) gw.classList.add('g-n2'); else if(gn>=3) gw.classList.add('g-n3'); hist=[]; record(); drawAll(true); }
 function record(){ if(!curGraph||curGraph.staticData) return; const row=[curGraph.x?curGraph.x(S,P):S.t]; for(const s of curGraph.series) row.push(s[2](S,P)); hist.push(row); if(hist.length>4000) hist=hist.filter((_,i)=>i%2===0); }
 function advance(T){
   if(S.done||!(T>0)) return; let h=S.dt||M.dt||0.001, n=Math.ceil(T/h-1e-9); if(n>80000) n=80000; if(n<1) n=1; h=T/n;
@@ -3625,35 +3647,162 @@ function drawAll(force){
 }
 function drawGraph(){
   if($('graphWrap').classList.contains('collapsed')) return;
-  const c=gctx; c.clearRect(0,0,GW,GH); if(!GW) return;
+  const c=gctx; c.clearRect(0,0,GW,GH); if(!GW||!GH) return;
   const G=curGraph; c.font='12px "Microsoft YaHei",sans-serif';
   const isStatic=!!(G&&G.staticData);
   const data=isStatic?G.staticData(S,P):hist;
-  if(!G||!data||!data.length){ c.fillStyle=C.muted; c.fillText('本模型暂无图像',20,30); return; }
-  const L=54,R=16,T=28,B=26,w=GW-L-R,h=GH-T-B;
-  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
-  for(const r of data){ if(r[0]<x0)x0=r[0]; if(r[0]>x1)x1=r[0]; for(let i=1;i<r.length;i++){ const v=r[i]; if(Number.isFinite(v)){ if(v<y0)y0=v; if(v>y1)y1=v; } } }
+  const groups=graphGroups(G), n=groups.length;
+  if(!G||!n||!data||!data.length){ c.fillStyle=C.muted; c.fillText('本模型暂无图像',20,30); return; }
+
+  // Shared X range across all subplots so time/space events align
+  let x0=Infinity, x1=-Infinity;
+  for(const r of data){ const vx=r[0]; if(Number.isFinite(vx)){ if(vx<x0)x0=vx; if(vx>x1)x1=vx; } }
+  if(!Number.isFinite(x0)){ x0=0; x1=1; }
   if(!isStatic&&!G.x){ x0=0; x1=Math.max(x1*1.06,3); }
   if(!(x1>x0)) x1=x0+1;
-  if(!Number.isFinite(y0)){ y0=-1; y1=1; }
-  y0=Math.min(y0,0); y1=Math.max(y1,0); if(!(y1-y0>1e-9)){ y0-=1; y1+=1; } const pd=(y1-y0)*0.1; y0-=pd; y1+=pd;
-  const X=x=>L+(x-x0)/(x1-x0)*w, Y=y=>T+h-(y-y0)/(y1-y0)*h;
-  c.strokeStyle='rgba(255,255,255,.06)'; c.lineWidth=1; c.fillStyle=C.muted; c.textAlign='right'; c.textBaseline='middle';
-  const sy=niceStep(y1-y0,5); for(let y=Math.ceil(y0/sy)*sy;y<=y1;y+=sy){ c.beginPath(); c.moveTo(L,Y(y)); c.lineTo(L+w,Y(y)); c.stroke(); c.fillText(tick(y),L-6,Y(y)); }
-  const sx=niceStep(x1-x0,8); c.textAlign='center'; c.textBaseline='top'; for(let x=Math.ceil(x0/sx)*sx;x<=x1;x+=sx){ c.beginPath(); c.moveTo(X(x),T); c.lineTo(X(x),T+h); c.stroke(); c.fillText(tick(x),X(x),T+h+6); }
-  c.strokeStyle='rgba(255,255,255,.35)'; c.beginPath(); c.moveTo(L,Y(0)); c.lineTo(L+w,Y(0)); c.stroke(); c.strokeStyle='rgba(255,255,255,.2)'; c.strokeRect(L,T,w,h);
-  // Optional stage-transition markers
   const mks=G.markers?(typeof G.markers==='function'?G.markers(S,P):G.markers):null;
-  if(mks&&mks.length){
-    c.save(); c.font='10.5px "Microsoft YaHei",sans-serif'; c.textAlign='center'; c.textBaseline='middle';
-    for(const m of mks){ if(m.x>=x0&&m.x<=x1){ const mx=X(m.x); c.save(); c.setLineDash([4,4]); c.strokeStyle=m.color||'rgba(255,209,102,.6)'; c.lineWidth=1.2; c.beginPath(); c.moveTo(mx,T); c.lineTo(mx,T+h); c.stroke(); c.restore();
-      if(m.label){ const tw=c.measureText(m.label).width+8; c.fillStyle='rgba(9,14,24,.88)'; c.strokeStyle=m.color||'rgba(255,209,102,.65)'; c.lineWidth=1; c.fillRect(mx-tw/2,T+3,tw,16); c.strokeRect(mx-tw/2,T+3,tw,16); c.fillStyle=m.color||'#ffd166'; c.fillText(m.label,mx,T+11.5); } } }
+  const xl=G.xl||'t / s';
+
+  // Grid layout: side-by-side by default; stack on narrow widths
+  const stack=(n===2&&GW<460)||(n>=3&&GW<600);
+  const cols=stack?1:n, rows=stack?n:1;
+  const padX=n>1?8:0, padY=n>1?6:0, gap=8;
+  const cw=(GW-padX*2-gap*(cols-1))/cols;
+  const ch=(GH-padY*2-gap*(rows-1))/rows;
+
+  groups.forEach((grp,gi)=>{
+    const col=gi%cols, row=Math.floor(gi/cols);
+    const ox=padX+col*(cw+gap), oy=padY+row*(ch+gap);
+    if(n>1){
+      c.save(); rrect(c,ox,oy,cw,ch,8);
+      c.fillStyle='rgba(17,24,39,.72)'; c.fill();
+      c.strokeStyle='rgba(79,140,255,.22)'; c.lineWidth=1; c.stroke();
+      c.restore();
+    }
+
+    // Independent Y range for this physical-quantity group
+    let y0=Infinity, y1=-Infinity;
+    for(const r of data){
+      for(const it of grp.items){
+        const v=r[it.idx+1];
+        if(Number.isFinite(v)){ if(v<y0)y0=v; if(v>y1)y1=v; }
+      }
+    }
+    if(!Number.isFinite(y0)){ y0=-1; y1=1; }
+    y0=Math.min(y0,0); y1=Math.max(y1,0);
+    if(!(y1-y0>1e-9)){ y0-=1; y1+=1; }
+    const pd=(y1-y0)*0.11; y0-=pd; y1+=pd;
+
+    const T=28, B=22, R=12;
+    const yTicks=Math.max(3,Math.min(5,Math.floor((ch-T-B)/28)));
+    const sy=niceStep(y1-y0,yTicks);
+    c.font='10.5px "Microsoft YaHei",sans-serif';
+    let maxTW=24;
+    for(let y=Math.ceil(y0/sy)*sy;y<=y1;y+=sy){
+      const tw=c.measureText(tick(y)).width;
+      if(tw>maxTW) maxTW=tw;
+    }
+    const L=Math.max(38,Math.min(56,Math.ceil(maxTW)+9));
+    const px0=ox+L, py0=oy+T, pw=cw-L-R, ph=ch-T-B;
+    if(pw<20||ph<20) return;
+
+    const xTicks=Math.max(3,Math.min(8,Math.floor(pw/64)));
+    const sx=niceStep(x1-x0,xTicks);
+    const X=x=>px0+(x-x0)/(x1-x0)*pw, Y=y=>py0+ph-(y-y0)/(y1-y0)*ph;
+
+    // Grid & ticks
+    c.strokeStyle='rgba(255,255,255,.06)'; c.lineWidth=1; c.fillStyle=C.muted;
+    c.textAlign='right'; c.textBaseline='middle';
+    for(let y=Math.ceil(y0/sy)*sy;y<=y1;y+=sy){
+      const py=Y(y);
+      if(py<py0+4||py>py0+ph-4) continue;
+      c.beginPath(); c.moveTo(px0,py); c.lineTo(px0+pw,py); c.stroke();
+      c.fillText(tick(y),px0-5,py);
+    }
+    c.textAlign='center'; c.textBaseline='top';
+    for(let x=Math.ceil(x0/sx)*sx;x<=x1;x+=sx){
+      const px=X(x);
+      if(px<px0+8||px>px0+pw-8) continue;
+      c.beginPath(); c.moveTo(px,py0); c.lineTo(px,py0+ph); c.stroke();
+      c.fillText(tick(x),px,py0+ph+4);
+    }
+    const yZero=Y(0);
+    if(yZero>=py0&&yZero<=py0+ph){
+      c.strokeStyle='rgba(255,255,255,.32)'; c.beginPath(); c.moveTo(px0,yZero); c.lineTo(px0+pw,yZero); c.stroke();
+    }
+    c.strokeStyle='rgba(255,255,255,.18)'; c.strokeRect(px0,py0,pw,ph);
+
+    // Clipped plot area: markers + curves + live endpoint dots
+    c.save(); c.beginPath(); c.rect(px0,py0,pw,ph); c.clip();
+    if(mks&&mks.length){
+      c.font='10px "Microsoft YaHei",sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+      const sorted=mks.filter(m=>Number.isFinite(m.x)&&m.x>=x0&&m.x<=x1).sort((a,b)=>a.x-b.x);
+      let lastRight=-Infinity, level=0;
+      for(const m of sorted){
+        const mx=X(m.x);
+        c.save(); c.setLineDash([4,4]); c.strokeStyle=m.color||'rgba(255,209,102,.6)'; c.lineWidth=1.15;
+        c.beginPath(); c.moveTo(mx,py0); c.lineTo(mx,py0+ph); c.stroke(); c.restore();
+        if(m.label){
+          const tw=c.measureText(m.label).width+8;
+          const bx=clamp(mx,px0+tw/2+2,px0+pw-tw/2-2);
+          if(bx-tw/2<lastRight+3) level=Math.min(level+1,2); else level=0;
+          lastRight=Math.max(lastRight,bx+tw/2);
+          const by=py0+3+level*18;
+          c.fillStyle='rgba(9,14,24,.9)'; c.strokeStyle=m.color||'rgba(255,209,102,.65)'; c.lineWidth=1;
+          c.fillRect(bx-tw/2,by,tw,15); c.strokeRect(bx-tw/2,by,tw,15);
+          c.fillStyle=m.color||'#ffd166'; c.fillText(m.label,bx,by+7.5);
+        }
+      }
+    }
+    grp.items.forEach(({s,idx})=>{
+      c.strokeStyle=s[1]; c.lineWidth=2; c.beginPath(); let st=false;
+      for(const r of data){
+        const v=r[idx+1];
+        if(!Number.isFinite(v)){ st=false; continue; }
+        const px=X(r[0]), py=Y(v);
+        if(st) c.lineTo(px,py); else c.moveTo(px,py);
+        st=true;
+      }
+      c.stroke();
+      if(!isStatic){
+        const lr=data[data.length-1];
+        if(Number.isFinite(lr[idx+1])){
+          c.fillStyle=s[1]; c.beginPath(); c.arc(X(lr[0]),Y(lr[idx+1]),3.2,0,7); c.fill();
+        }
+      }
+    });
     c.restore();
-  }
-  G.series.forEach((s,i)=>{ c.strokeStyle=s[1]; c.lineWidth=2; c.beginPath(); let st=false; for(const r of data){ const v=r[i+1]; if(!Number.isFinite(v)){ st=false; continue; } const px=X(r[0]), py=Y(v); if(st) c.lineTo(px,py); else c.moveTo(px,py); st=true; } c.stroke();
-    if(!isStatic){ const lr=data[data.length-1]; if(Number.isFinite(lr[i+1])){ c.fillStyle=s[1]; c.beginPath(); c.arc(X(lr[0]),Y(lr[i+1]),3.5,0,7); c.fill(); } } });
-  c.textAlign='left'; c.textBaseline='middle'; let lx=L+6; G.series.forEach(s=>{ c.fillStyle=s[1]; c.fillRect(lx,T-15,16,3); c.fillStyle=C.text; c.fillText(s[0],lx+21,T-14); lx+=c.measureText(s[0]).width+40; });
-  c.fillStyle=C.muted; c.textAlign='right'; c.fillText(G.xl||'t / s',L+w,T-14);
+
+    // Header strip: quantity badge + legend (left) | X-axis label (right)
+    const hy=oy+14;
+    c.font='10.5px "Microsoft YaHei",sans-serif'; c.fillStyle=C.muted;
+    c.textAlign='right'; c.textBaseline='middle';
+    const xlW=c.measureText(xl).width;
+    c.fillText(xl,ox+cw-10,hy);
+    const maxLx=ox+cw-10-xlW-8;
+
+    let lx=ox+8;
+    if(grp.title){
+      c.font='bold 11px "Microsoft YaHei",sans-serif';
+      const pillW=c.measureText(grp.title).width+12;
+      c.save(); rrect(c,lx,hy-9,pillW,18,4);
+      c.fillStyle='rgba(79,140,255,.16)'; c.fill();
+      c.strokeStyle='rgba(79,140,255,.38)'; c.lineWidth=1; c.stroke();
+      c.restore();
+      c.fillStyle='#cfe0ff'; c.textAlign='left'; c.textBaseline='middle';
+      c.fillText(grp.title,lx+6,hy+0.5);
+      lx+=pillW+8;
+    }
+    c.font='11px "Microsoft YaHei",sans-serif'; c.textAlign='left'; c.textBaseline='middle';
+    for(const {s} of grp.items){
+      const lw=c.measureText(s[0]).width;
+      const itemW=12+4+lw+10;
+      if(lx+itemW-10>maxLx) break;
+      c.fillStyle=s[1]; c.fillRect(lx,hy-1.25,12,2.5);
+      c.fillStyle=C.text; c.fillText(s[0],lx+16,hy+0.5);
+      lx+=itemW;
+    }
+  });
 }
 function fit(){
   const d=window.devicePixelRatio||1;
