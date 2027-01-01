@@ -62,12 +62,6 @@ nav .item .badge{margin-left:auto;font-size:10px;padding:1px 5px;border-radius:6
 .fm-eq{color:#9fd8ff;font-weight:700;font-family:"Cambria Math","Segoe UI",sans-serif;font-size:12px}
 .fm-val{color:#ffd166;font-size:11px;font-variant-numeric:tabular-nums}
 
-#refImgPop{position:absolute;right:12px;top:52px;width:270px;max-height:58%;background:rgba(15,23,40,.94);backdrop-filter:blur(8px);border:1px solid rgba(79,140,255,.45);border-radius:10px;box-shadow:0 12px 28px rgba(0,0,0,.55);z-index:8;display:none;flex-direction:column;overflow:hidden}
-#refImgPop.show{display:flex}
-#refImgPop .rh{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;font-size:12px;color:#cfe0ff;border-bottom:1px solid var(--line)}
-#refImgPop .rh button{padding:2px 7px;font-size:11px;border-radius:5px}
-#refImgPop img{width:100%;max-height:240px;object-fit:contain;background:#080d16;display:block}
-
 .bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
 button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:12.5px;cursor:pointer;font-family:inherit;transition:.14s}
 button:hover{border-color:var(--accent);background:#22304d}
@@ -134,43 +128,7 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
 .add-grid button{font-size:11.5px;padding:5px 6px;text-align:left;background:#121b2d}
 .combo-hint{font-size:11px;color:var(--muted);margin-bottom:6px;line-height:1.5}
 
-/* Photo / Problem Modal */
-.modal-bg{position:fixed;inset:0;background:rgba(5,9,16,.76);backdrop-filter:blur(5px);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
-.modal-bg.open{display:flex}
-.modal{width:min(960px,96vw);max-height:92vh;background:var(--panel);border:1px solid #304263;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden}
-.modal-hd{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--line);background:#151f33}
-.modal-hd h2{font-size:16px;display:flex;align-items:center;gap:8px}
-.modal-bd{padding:14px 18px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.drop-zone{border:2px dashed #34486d;border-radius:11px;padding:14px;text-align:center;background:#0c1322;cursor:pointer;transition:.15s;min-height:155px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;position:relative}
-.drop-zone.drag{border-color:var(--accent2);background:rgba(34,211,166,.08)}
-.drop-zone img{max-width:100%;max-height:190px;border-radius:7px;object-fit:contain}
-.drop-zone p{font-size:12.5px;color:var(--muted);line-height:1.5}
-.cam-box{display:none;flex-direction:column;gap:8px;margin-top:8px}
-.cam-box.show{display:flex}
-.cam-box video{width:100%;max-height:210px;border-radius:9px;background:#000}
-.row-btns{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
-textarea#probText{width:100%;height:112px;margin-top:8px;background:#0c1322;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font-size:12.5px;font-family:inherit;line-height:1.55;resize:vertical}
-.sample-wrap{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
-.sample-wrap button{font-size:11.5px;padding:4px 9px;border-radius:12px}
-.ai-cfg{margin-top:10px;border:1px solid var(--line);border-radius:9px;background:#0d1423;overflow:hidden}
-.ai-cfg summary{padding:7px 10px;font-size:12px;color:#a8c1f0;cursor:pointer;user-select:none}
-.ai-cfg .cfg-bd{padding:8px 10px 10px;display:grid;grid-template-columns:1fr 1fr;gap:7px;border-top:1px solid var(--line)}
-.ai-cfg label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted)}
-.ai-cfg label.full{grid-column:1 / -1}
-.ai-cfg input[type=text],.ai-cfg input[type=password],.ai-cfg select{background:#090f1c;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 7px;font-size:12px;width:100%}
-.ai-status{font-size:12px;color:var(--warn);margin-top:8px;min-height:18px;line-height:1.45}
-.prev-card{background:#0c1322;border:1px solid var(--line);border-radius:11px;padding:12px;display:flex;flex-direction:column;gap:9px;height:100%}
-.prev-card h3{font-size:13.5px;color:#9fb6ff}
-.prev-empty{color:var(--muted);font-size:12.5px;line-height:1.8;padding:14px 4px}
-.prev-title{font-size:15px;font-weight:700;color:#fff}
-.prev-tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;background:rgba(34,211,166,.16);color:#7ef5d4;border:1px solid rgba(34,211,166,.4);margin-right:6px}
-.prev-sum{font-size:12.5px;color:#c9d3ea;line-height:1.6}
-.prev-list{display:flex;flex-direction:column;gap:4px;font-size:12px;max-height:220px;overflow:auto}
-.prev-list .pi{display:flex;justify-content:space-between;gap:8px;padding:4px 8px;background:#121b2d;border-radius:6px}
-.prev-list .pi span{color:var(--muted)}
-.prev-list .pi b{color:#eaf0ff;text-align:right}
-.prev-notes{font-size:11.5px;color:#ffd98a;background:rgba(255,209,102,.08);border:1px solid rgba(255,209,102,.28);border-radius:7px;padding:6px 9px;line-height:1.55}
-.modal-ft{margin-top:auto;display:flex;gap:8px;justify-content:flex-end;padding-top:6px}
+.preset-grp{width:100%;font-size:11px;color:#8fa6d4;margin:4px 0 2px;font-weight:600;letter-spacing:.5px}
 
 @media (max-width:1180px){.main{grid-template-columns:178px 1fr 308px}.hdr-actions .hk{display:none}}
 @media (max-width:900px){
@@ -180,7 +138,6 @@ textarea#probText{width:100%;height:112px;margin-top:8px;background:#0c1322;bord
   nav .cat{width:100%}
   #stageWrap{height:410px;flex:none}
   aside{max-height:520px}
-  .modal-bd{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -189,11 +146,10 @@ textarea#probText{width:100%;height:112px;margin-top:8px;background:#0c1322;bord
   <div class="logo">⚛</div>
   <div>
     <h1>高考物理经典模型 · 交互演示实验室</h1>
-    <p>27 个经典模型（力学·电磁·光学）· 多模型自由组合 · 拍题演示 · 实时同步公式</p>
+    <p>27 个经典模型（力学·电磁·光学）· 18 种高考压轴组合 · 实时同步公式与图像</p>
   </div>
   <div class="hdr-actions">
-    <button id="bGoCombo" class="btn-soft">🔗 多模型组合</button>
-    <button id="bPhoto" class="btn-grad">📷 拍题演示</button>
+    <button id="bGoCombo" class="btn-grad">🔗 多模型组合</button>
     <div class="hk">空格 播放/暂停 · R 重置</div>
   </div>
 </header>
@@ -204,10 +160,6 @@ textarea#probText{width:100%;height:112px;margin-top:8px;background:#0c1322;bord
       <canvas id="cv"></canvas>
       <div id="miniHud"></div>
       <div id="formulaHud"></div>
-      <div id="refImgPop">
-        <div class="rh"><span>原题参考图</span><button id="bCloseRef" class="sm">✕</button></div>
-        <img id="refImgEl" alt="原题参考">
-      </div>
     </div>
     <div class="bar">
       <button id="bPlay" class="pri">▶ 播放</button>
@@ -218,7 +170,6 @@ textarea#probText{width:100%;height:112px;margin-top:8px;background:#0c1322;bord
       </label>
       <button id="bToggleGraph">📉 隐藏图像</button>
       <button id="bToggleFormula">📐 隐藏公式</button>
-      <button id="bRefImg" style="display:none">🖼 原题</button>
       <span id="tdisp"></span>
     </div>
     <div id="graphWrap" class="card"><canvas id="gc"></canvas></div>
@@ -240,82 +191,6 @@ textarea#probText{width:100%;height:112px;margin-top:8px;background:#0c1322;bord
       <div id="theory"></div>
     </div>
   </aside>
-</div>
-
-<!-- 拍题 / 识题导入弹窗 -->
-<div id="photoModal" class="modal-bg">
-  <div class="modal">
-    <div class="modal-hd">
-      <h2>📷 拍题 / 上传题目 · 智能生成演示</h2>
-      <button id="bCloseModal" class="sm">✕ 关闭</button>
-    </div>
-    <div class="modal-bd">
-      <div>
-        <div id="dropZone" class="drop-zone">
-          <div id="dropTip">
-            <div style="font-size:28px;margin-bottom:4px">📸</div>
-            <p><b>点击上传题目图片</b>，或拖拽图片至此<br>也支持直接按 <b>Ctrl + V</b> 粘贴截图</p>
-          </div>
-          <img id="modalImgPrev" style="display:none" alt="题目预览">
-        </div>
-        <input id="fileInp" type="file" accept="image/*" capture="environment" style="display:none">
-        <div class="row-btns">
-          <button id="bUpload">📁 选择图片</button>
-          <button id="bCam">📹 摄像头拍照</button>
-          <button id="bClearImg" class="sm danger" style="display:none">清除图片</button>
-        </div>
-        <div id="camBox" class="cam-box">
-          <video id="camVid" autoplay playsinline muted></video>
-          <div class="row-btns" style="margin-top:0">
-            <button id="bSnap" class="pri">拍摄照片</button>
-            <button id="bCamCancel">取消摄像头</button>
-          </div>
-        </div>
-
-        <div style="margin-top:10px;font-size:12px;color:#9fb6ff;font-weight:600">题目文本（可直接输入、粘贴，或识别图片后自动填入）</div>
-        <textarea id="probText" placeholder="例如：质量为1kg的滑块从倾角30°、长8m、μ=0.2的斜面顶端静止滑下，进入长8m、速度4m/s的水平传送带(μ=0.25)，离开后从高5m平台平抛……"></textarea>
-        <div class="sample-wrap" id="sampleBtns"></div>
-
-        <div class="row-btns">
-          <button id="bParseLocal" class="pri">⚡ 离线解析题目</button>
-          <button id="bLocalOCR" title="按需从 CDN 加载 Tesseract.js 在本地识别中文">🔤 本地OCR识字</button>
-          <button id="bVisionAI" class="btn-soft">🤖 AI 视觉识题</button>
-        </div>
-
-        <details id="aiCfgBox" class="ai-cfg">
-          <summary>⚙ 配置视觉 AI 接口（可选 · 仅存浏览器本地 · 用于高精度拍照识题）</summary>
-          <div class="cfg-bd">
-            <label>服务商预设
-              <select id="aiProv">
-                <option value="qwen">通义千问 (qwen-vl-max)</option>
-                <option value="zhipu">智谱 GLM (glm-4v-flash)</option>
-                <option value="openai">OpenAI (gpt-4o-mini)</option>
-                <option value="gemini">Google Gemini (OpenAI兼容)</option>
-                <option value="custom">自定义兼容接口</option>
-              </select>
-            </label>
-            <label>模型名称<input id="aiModel" type="text" placeholder="qwen-vl-max"></label>
-            <label class="full">接口地址 (Chat Completions URL)<input id="aiUrl" type="text" placeholder="https://..."></label>
-            <label class="full">API Key<input id="aiKey" type="password" placeholder="sk-..."></label>
-          </div>
-        </details>
-        <div id="aiStatus" class="ai-status"></div>
-      </div>
-
-      <div class="prev-card">
-        <h3>✨ 解析结果与演示方案预览</h3>
-        <div id="parsePreview" class="prev-empty">
-          上传题目照片或输入文字后，点击左侧按钮即可生成交互演示：<br><br>
-          • <b>⚡ 离线解析题目</b>：无需联网、无需 Key，即时识别 12 个经典单模型及多过程/多场区组合题。<br>
-          • <b>🔤 本地 OCR 识字</b>：首次点击按需加载 Tesseract.js，从图片提取中文文字后再离线解析。<br>
-          • <b>🤖 AI 视觉识题</b>：填入兼容 OpenAI 格式的视觉模型 API Key，直接看图建模（支持复杂公式与示意图）。
-        </div>
-        <div class="modal-ft">
-          <button id="bApplyPlan" class="btn-grad" disabled style="opacity:.45;cursor:not-allowed">🚀 生成演示并播放</button>
-        </div>
-      </div>
-    </div>
-  </div>
 </div>
 
 <script>
@@ -2619,6 +2494,22 @@ const MECH_DEFS={
     {k:'R',l:'半径R(m)',min:0.4,max:3,step:0.1,def:0.8},
     {k:'constr',l:'约束类型',type:'select',choices:[['rope','内轨道(可脱离)'],['rod','圆管(不脱离)']],def:'rope'},
   ]},
+  arc:{name:'1/4圆弧滑槽',icon:'🌘',fields:[
+    {k:'dir',l:'方向',type:'select',choices:[['down','下滑'],['up','上冲']],def:'down'},
+    {k:'R',l:'半径R(m)',min:0.8,max:4,step:0.2,def:2.2},
+  ]},
+  embrake:{name:'电磁阻尼导轨',icon:'⚡',fields:[
+    {k:'L',l:'导轨长(m)',min:2,max:15,step:0.5,def:6},
+    {k:'B',l:'磁场B(T)',min:0.2,max:3,step:0.1,def:1.0},
+    {k:'w',l:'轨距w(m)',min:0.5,max:2,step:0.1,def:1.0},
+    {k:'R',l:'电阻R(Ω)',min:0.2,max:5,step:0.1,def:1.0},
+    {k:'F',l:'外力F(N)',min:0,max:20,step:0.5,def:0},
+  ]},
+  bumper:{name:'弹簧缓冲器',icon:'🛑',fields:[
+    {k:'k',l:'k(N/m)',min:20,max:600,step:10,def:180},
+    {k:'mu',l:'μ',min:0,max:0.5,step:0.02,def:0.05},
+    {k:'L',l:'槽长L(m)',min:2.5,max:8,step:0.5,def:4},
+  ]},
   projectile:{name:'平抛/斜抛',icon:'🏀',fields:[
     {k:'h',l:'落差h(m)',min:0.5,max:30,step:0.5,def:5},
     {k:'k',l:'阻力k(s⁻¹)',min:0,max:0.5,step:0.01,def:0},
@@ -2649,6 +2540,16 @@ const EM_DEFS={
     {k:'E',l:'Ey(V/m)',min:-20,max:20,step:0.5,def:4},
     {k:'B',l:'B(T,正⊙负⊗)',min:-5,max:5,step:0.1,def:1},
   ]},
+  splitB:{name:'上下双磁场',icon:'☯',fields:[
+    {k:'w',l:'宽度(m)',min:3,max:16,step:0.5,def:12},
+    {k:'Btop',l:'上磁场B₁(T)',min:-5,max:5,step:0.1,def:1.5},
+    {k:'Bbot',l:'下磁场B₂(T)',min:-5,max:5,step:0.1,def:-1.5},
+  ]},
+  angE:{name:'斜向匀强电场',icon:'↗',fields:[
+    {k:'w',l:'宽度(m)',min:1,max:12,step:0.5,def:4},
+    {k:'E',l:'E(V/m)',min:0.5,max:20,step:0.5,def:2.5},
+    {k:'ang',l:'方向角(°)',min:-180,max:180,step:5,def:-30},
+  ]},
   drift:{name:'漂移/荧光屏',icon:'📺',fields:[
     {k:'w',l:'宽度(m)',min:1,max:10,step:0.5,def:3},
     {k:'screen',l:'右端置荧光屏',type:'check',def:true},
@@ -2678,10 +2579,21 @@ function defaultComboP(){
 }
 
 const COMBO_PRESETS=[
+  // Mechanics & cross-module (12)
   ['斜面→传送带→平抛',{domain:'mech',mech:{m:1,v0:0,g:9.8,cam:'all',forces:true,stages:[
     makeStage(MECH_DEFS,'incline',{dir:'down',theta:30,L:8,mu:0.2}),
     makeStage(MECH_DEFS,'conveyor',{L:8,vb:4,mu:0.25}),
     makeStage(MECH_DEFS,'projectile',{h:5,k:0}),
+  ]}}],
+  ['1/4圆弧→粗糙面→圆轨道',{domain:'mech',mech:{m:1,v0:0,g:9.8,cam:'all',forces:true,stages:[
+    makeStage(MECH_DEFS,'arc',{dir:'down',R:2.6}),
+    makeStage(MECH_DEFS,'flat',{L:3,mu:0.1,F:0}),
+    makeStage(MECH_DEFS,'loop',{R:0.8,constr:'rope'}),
+  ]}}],
+  ['1/4圆弧→碰撞→圆弧上冲',{domain:'mech',mech:{m:1,v0:0,g:9.8,cam:'all',forces:true,stages:[
+    makeStage(MECH_DEFS,'arc',{dir:'down',R:2.2}),
+    makeStage(MECH_DEFS,'collision',{m2:1,v2:0,e:1,follow:'B'}),
+    makeStage(MECH_DEFS,'arc',{dir:'up',R:2.0}),
   ]}}],
   ['弹簧→粗糙面→圆轨道',{domain:'mech',mech:{m:0.5,v0:0,g:9.8,cam:'all',forces:true,stages:[
     makeStage(MECH_DEFS,'spring',{k:220,x0:0.45,mu:0}),
@@ -2693,11 +2605,42 @@ const COMBO_PRESETS=[
     makeStage(MECH_DEFS,'plank',{M:2,L:4,mu1:0.2,mu2:0,gap:2}),
     makeStage(MECH_DEFS,'projectile',{h:3.2,k:0}),
   ]}}],
+  ['1/4圆弧→传送带→板块',{domain:'mech',mech:{m:1,v0:0,g:9.8,cam:'all',forces:true,stages:[
+    makeStage(MECH_DEFS,'arc',{dir:'down',R:2.4}),
+    makeStage(MECH_DEFS,'conveyor',{L:6,vb:4,mu:0.25}),
+    makeStage(MECH_DEFS,'plank',{M:2,L:3.5,mu1:0.2,mu2:0,gap:2}),
+  ]}}],
+  ['斜面→粗糙面→弹簧缓冲',{domain:'mech',mech:{m:1,v0:0,g:9.8,cam:'all',forces:true,stages:[
+    makeStage(MECH_DEFS,'incline',{dir:'down',theta:30,L:6,mu:0.1}),
+    makeStage(MECH_DEFS,'flat',{L:3,mu:0.1,F:0}),
+    makeStage(MECH_DEFS,'bumper',{k:180,mu:0.05,L:4}),
+  ]}}],
   ['碰撞→圆轨道→斜面上滑',{domain:'mech',mech:{m:1,v0:8,g:9.8,cam:'all',forces:true,stages:[
     makeStage(MECH_DEFS,'collision',{m2:1,v2:0,e:1,follow:'B'}),
     makeStage(MECH_DEFS,'loop',{R:0.9,constr:'rope'}),
     makeStage(MECH_DEFS,'incline',{dir:'up',theta:30,L:6,mu:0.15}),
   ]}}],
+  ['粘连碰撞→板块→平抛',{domain:'mech',mech:{m:1,v0:9,g:9.8,cam:'all',forces:true,stages:[
+    makeStage(MECH_DEFS,'collision',{m2:1,v2:0,e:0,follow:'B'}),
+    makeStage(MECH_DEFS,'plank',{M:2,L:3.0,mu1:0.15,mu2:0,gap:2}),
+    makeStage(MECH_DEFS,'projectile',{h:3.0,k:0}),
+  ]}}],
+  ['斜面→电磁阻尼→平抛',{domain:'mech',mech:{m:1,v0:0,g:9.8,cam:'all',forces:true,stages:[
+    makeStage(MECH_DEFS,'incline',{dir:'down',theta:37,L:6,mu:0}),
+    makeStage(MECH_DEFS,'embrake',{L:6,B:1.0,w:1.0,R:1.0,F:0}),
+    makeStage(MECH_DEFS,'projectile',{h:4.0,k:0}),
+  ]}}],
+  ['弹簧→电磁阻尼→碰撞',{domain:'mech',mech:{m:0.5,v0:0,g:9.8,cam:'all',forces:true,stages:[
+    makeStage(MECH_DEFS,'spring',{k:260,x0:0.5,mu:0}),
+    makeStage(MECH_DEFS,'embrake',{L:5,B:1.0,w:1.0,R:1.2,F:0}),
+    makeStage(MECH_DEFS,'collision',{m2:1,v2:0,e:1,follow:'B'}),
+  ]}}],
+  ['传送带→上坡斜面→斜抛',{domain:'mech',mech:{m:1,v0:1,g:9.8,cam:'all',forces:true,stages:[
+    makeStage(MECH_DEFS,'conveyor',{L:8,vb:8,mu:0.4}),
+    makeStage(MECH_DEFS,'incline',{dir:'up',theta:30,L:3,mu:0}),
+    makeStage(MECH_DEFS,'projectile',{h:3.0,k:0}),
+  ]}}],
+  // EM multi-zone (6)
   ['加速→速度选择器→质谱仪',{domain:'em',em:{qm:1,v0:0,ang:0,grav:false,forces:true,zones:[
     makeStage(EM_DEFS,'acc',{w:2,E:4}),
     makeStage(EM_DEFS,'cross',{w:5,E:4,B:1}),
@@ -2709,10 +2652,21 @@ const COMBO_PRESETS=[
     makeStage(EM_DEFS,'bfield',{w:5,B:-1}),
     makeStage(EM_DEFS,'drift',{w:3,screen:true}),
   ]}}],
-  ['双反向磁场往返',{domain:'em',em:{qm:1,v0:3,ang:0,grav:false,forces:true,zones:[
-    makeStage(EM_DEFS,'bfield',{w:2,B:-1}),
-    makeStage(EM_DEFS,'deflect',{w:3,E:-1.2,d:12}),
-    makeStage(EM_DEFS,'bfield',{w:4,B:1}),
+  ['上下反向双磁场周期前进',{domain:'em',em:{qm:1,v0:3,ang:60,grav:false,forces:true,zones:[
+    makeStage(EM_DEFS,'splitB',{w:12,Btop:1.5,Bbot:-1.5}),
+  ]}}],
+  ['上下不等大双磁场 (r₁=2r₂)',{domain:'em',em:{qm:1,v0:3,ang:60,grav:false,forces:true,zones:[
+    makeStage(EM_DEFS,'splitB',{w:12,Btop:1.2,Bbot:-2.4}),
+  ]}}],
+  ['加速→圆形磁场→荧光屏',{domain:'em',em:{qm:1,v0:0,ang:0,grav:false,forces:true,zones:[
+    makeStage(EM_DEFS,'acc',{w:2,E:2.25}),
+    makeStage(EM_DEFS,'circleB',{R:2.0,B:-0.6,cy:0}),
+    makeStage(EM_DEFS,'drift',{w:4,screen:true}),
+  ]}}],
+  ['斜向电场→磁场→荧光屏',{domain:'em',em:{qm:1,v0:2,ang:0,grav:false,forces:true,zones:[
+    makeStage(EM_DEFS,'angE',{w:4,E:2.5,ang:-30}),
+    makeStage(EM_DEFS,'bfield',{w:4,B:-1.0}),
+    makeStage(EM_DEFS,'drift',{w:3,screen:true}),
   ]}}],
 ];
 
@@ -2740,6 +2694,15 @@ function buildMechLayout(stages){
     } else if(st.type==='loop'){
       lay.w=2.4*st.R; lay.cxL=cx+1.2*st.R; lay.cyL=cy+st.R; lay.R=st.R;
       lay.x1=cx+lay.w; cx=lay.x1;
+    } else if(st.type==='arc'){
+      lay.R=st.R; lay.x1=cx+st.R;
+      if(st.dir==='up'){ lay.cxL=cx; lay.cyL=cy+st.R; lay.y1=cy+st.R; }
+      else { lay.cxL=cx+st.R; lay.cyL=cy; lay.y1=cy-st.R; }
+      cx=lay.x1; cy=lay.y1;
+    } else if(st.type==='embrake'){
+      lay.L=st.L; lay.x1=cx+st.L; cx=lay.x1;
+    } else if(st.type==='bumper'){
+      lay.L=st.L; lay.sNat=1.2; lay.x1=cx+st.L; cx=lay.x1;
     } else if(st.type==='projectile'){
       lay.yLand=cy-st.h; lay.dxEst=Math.max(4,Math.min(18,st.h*0.9+2));
       lay.x1=cx+lay.dxEst; lay.y1=lay.yLand; cx=lay.x1; cy=lay.yLand;
@@ -2770,9 +2733,13 @@ function makeMechSub(lay,S,prevLay){
   if(st.type==='collision') return {sA:0,vA:S.v,mA:S.m,sB:lay.sB0,vB:st.v2,mB:st.m2,hit:false,stuck:false,dQ:0};
   if(st.type==='plank') return {x1:0,x2:0,v1:S.v,v2:0,a1:0,a2:0,f1:0,f2:0,locked:false,groundMode:false,stick:false,stickT:0};
   if(st.type==='loop') return {ph:'leadIn',s:0,phi:0,w:0,N:0,vx:S.v,vy:0,leave:null};
+  if(st.type==='arc') return {th:0,w:Math.max(S.v,0.1)/lay.R,N:0};
+  if(st.type==='embrake') return {s:0,I:0,FA:0,a:0};
+  if(st.type==='bumper') return {s:0,maxComp:0,rebounded:false,Fs:0};
   if(st.type==='projectile'){
     let vx=Math.max(S.v,0), vy=0;
     if(prevLay&&prevLay.type==='incline'&&prevLay.st.dir==='up'){ vx=S.v*prevLay.c; vy=S.v*prevLay.sn; }
+    else if(prevLay&&prevLay.type==='arc'&&prevLay.st.dir==='up'){ vx=0; vy=Math.max(S.v,0); }
     return {vx,vy,x0:S.x,y0:S.y,landed:false,oblique:vy>1e-6};
   }
   return {};
@@ -2973,6 +2940,48 @@ function stepMechCombo(S,P,dt){
     }
     S.EkNow=0.5*m*S.v*S.v; S.EpNow=m*g*(S.y-S.yRef); S.EsNow=0;
     addTrail(S.trail,S.x,S.y,0.05);
+  } else if(st.type==='arc'){
+    const R=st.R;
+    if(st.dir==='down'){
+      const fn=th=>(g/R)*Math.cos(th), t0=sub.th, w0=sub.w;
+      const k1t=w0,k1w=fn(t0), k2t=w0+k1w*dt/2,k2w=fn(t0+k1t*dt/2), k3t=w0+k2w*dt/2,k3w=fn(t0+k2t*dt/2), k4t=w0+k3w*dt,k4w=fn(t0+k3t*dt);
+      sub.th=t0+dt/6*(k1t+2*k2t+2*k3t+k4t); sub.w=w0+dt/6*(k1w+2*k2w+2*k3w+k4w);
+      const v=sub.w*R; sub.N=m*v*v/R+m*g*Math.sin(sub.th);
+      S.x=lay.cxL-R*Math.cos(sub.th); S.y=lay.cyL-R*Math.sin(sub.th);
+      S.vx=v*Math.sin(sub.th); S.vy=-v*Math.cos(sub.th); S.v=Math.abs(v);
+      S.EkNow=0.5*m*S.v*S.v; S.EpNow=m*g*(S.y-S.yRef); S.EsNow=0; addTrail(S.trail,S.x,S.y,0.05);
+      if(sub.th>=Math.PI/2){ advanceMechStage(S,P,`滑出1/4圆弧 v=${f(S.v)} m/s`); }
+    } else {
+      const fn=th=>-(g/R)*Math.cos(th), t0=sub.th, w0=sub.w;
+      const k1t=w0,k1w=fn(t0), k2t=w0+k1w*dt/2,k2w=fn(t0+k1t*dt/2), k3t=w0+k2w*dt/2,k3w=fn(t0+k2t*dt/2), k4t=w0+k3w*dt,k4w=fn(t0+k3t*dt);
+      sub.th=t0+dt/6*(k1t+2*k2t+2*k3t+k4t); sub.w=w0+dt/6*(k1w+2*k2w+2*k3w+k4w);
+      const v=sub.w*R; sub.N=m*v*v/R+m*g*Math.sin(sub.th);
+      S.x=lay.cxL+R*Math.sin(sub.th); S.y=lay.cyL-R*Math.cos(sub.th);
+      S.vx=v*Math.cos(sub.th); S.vy=v*Math.sin(sub.th); S.v=Math.abs(v);
+      S.EkNow=0.5*m*S.v*S.v; S.EpNow=m*g*(S.y-S.yRef); S.EsNow=0; addTrail(S.trail,S.x,S.y,0.05);
+      if(sub.th>=Math.PI/2){ advanceMechStage(S,P,`冲出1/4圆弧 v=${f(S.v)} m/s`); }
+      else if(sub.th<=0&&sub.w<0){ S.done=true; S.msg='未冲出圆弧顶端，滑回底端'; }
+    }
+  } else if(st.type==='embrake'){
+    const Bw=st.B*st.w, I=Bw*S.v/st.R, FA=-Bw*I, a=(st.F+FA)/m;
+    const v0=S.v; let v1=Math.max(0,v0+a*dt);
+    sub.s+=(v0+v1)/2*dt; S.v=v1; sub.I=I; sub.FA=FA; sub.a=a;
+    S.Q+=I*I*st.R*dt; S.x=lay.x0+sub.s; S.y=lay.y0; S.vx=S.v; S.vy=0;
+    S.EkNow=0.5*m*S.v*S.v; S.EpNow=m*g*(S.y-S.yRef); S.EsNow=0; addTrail(S.trail,S.x,S.y,0.06);
+    if(sub.s>=st.L){ advanceMechStage(S,P,`穿出电磁导轨 v=${f(S.v)} m/s`); }
+    else if(S.v<=0.02&&st.F===0){ S.done=true; S.msg=`电磁阻尼刹停 (Q=${f(S.Q,2)}J)`; }
+  } else if(st.type==='bumper'){
+    const comp=Math.max(0,sub.s-lay.sNat), Fs=-st.k*comp, fm=st.mu*m*g;
+    const fr=Math.abs(S.v)>1e-9?-sgn(S.v)*fm:0;
+    const a=(Fs+fr)/m;
+    const v0=S.v; S.v+=a*dt; sub.s+=(v0+S.v)/2*dt; sub.Fs=Fs;
+    if(comp>sub.maxComp) sub.maxComp=comp;
+    if(v0>0&&S.v<=0){ sub.rebounded=true; S.stageLog.push({name:`${CIR[S.idx]} 最大压缩`,t:S.t,v:0,m,note:`Δx=${f(sub.maxComp,3)}m Ep=${f(0.5*st.k*sub.maxComp**2,2)}J`}); }
+    S.Q+=Math.abs(fr*(v0+S.v)/2*dt);
+    S.x=lay.x0+sub.s; S.y=lay.y0; S.vx=S.v; S.vy=0;
+    S.EkNow=0.5*m*S.v*S.v; S.EpNow=m*g*(S.y-S.yRef); S.EsNow=0.5*st.k*comp*comp; addTrail(S.trail,S.x,S.y,0.05);
+    if(sub.rebounded&&sub.s<=0){ S.done=true; S.msg=`被弹簧弹回 (Δx=${f(sub.maxComp,2)}m)`; }
+    else if(sub.rebounded&&Math.abs(S.v)<0.05&&comp<0.02){ S.done=true; S.msg=`缓冲停下 (最大压缩 ${f(sub.maxComp,2)}m)`; }
   } else if(st.type==='projectile'){
     const ox=S.x, oy=S.y;
     sub.vx+=-st.k*sub.vx*dt; sub.vy+=(-g-st.k*sub.vy)*dt;
@@ -3040,6 +3049,25 @@ function drawMechCombo(S,P){
       if(st.constr==='rope') circ(lx,ly,rp,null,active?'#ffd166':'#7b95c4',2.5);
       else { circ(lx,ly,rp,null,'#25324c',10); circ(lx,ly,rp-5,null,'#6a82ad',1.2); circ(lx,ly,rp+5,null,'#6a82ad',1.2); }
       if(active&&S.sub.leave) circ(V.X(S.sub.leave[0]),V.Y(S.sub.leave[1]),4,null,'#ff6b7a',2);
+    } else if(l.type==='arc'){
+      const lx=V.X(l.cxL), ly=V.Y(l.cyL), rp=l.R*V.s;
+      ctx.save(); ctx.strokeStyle=active?'#ffd166':'#627aa8'; ctx.lineWidth=3.5; ctx.beginPath();
+      if(st.dir==='down') ctx.arc(lx,ly,rp,Math.PI,Math.PI/2,true);
+      else ctx.arc(lx,ly,rp,Math.PI/2,0,true);
+      ctx.stroke(); ctx.restore();
+    } else if(l.type==='embrake'){
+      const hB=Math.max(22,0.9*V.s);
+      rect(x0,y0-hB,x1-x0,hB,'rgba(92,157,255,.11)','rgba(127,156,255,.5)');
+      ctx.save(); ctx.strokeStyle='rgba(150,175,255,.45)'; ctx.lineWidth=1.2;
+      for(let xx=x0+14;xx<x1-6;xx+=22) for(let yy=y0-hB+12;yy<y0-4;yy+=20){ ctx.beginPath(); ctx.moveTo(xx-3,yy-3); ctx.lineTo(xx+3,yy+3); ctx.moveTo(xx+3,yy-3); ctx.lineTo(xx-3,yy+3); ctx.stroke(); }
+      ctx.restore();
+      line(x0,y0,x1,y0,active?'#ffd166':'#627aa8',3.5);
+      txt(`⊗ B=${st.B}T R=${st.R}Ω`,(x0+x1)/2,y0+16,'#9fb6ff',10.5,'center');
+    } else if(l.type==='bumper'){
+      line(x0,y0,x1,y0,active?'#ffd166':'#627aa8',3.5);
+      rect(x1,y0-34,10,34,'#465b84');
+      const spStart=active?Math.min(x1-14,V.X(l.x0+Math.max(S.sub.s,l.sNat))):V.X(l.x0+l.sNat);
+      spring(spStart,y0-13,x1,y0-13,8,6,'#9fb8e8');
     } else if(l.type==='projectile'){
       const ly=V.Y(l.yLand); line(x0,ly,V.X(Math.max(l.x1+2,S.x+2)),ly,'#4a5c85',2);
       line(x0,y0,x0,ly,'#4a5c85',2);
@@ -3068,7 +3096,7 @@ function drawMechCombo(S,P){
     rect(bx-bs/2,by-bs,bs,bs,'#4f8cff','rgba(255,255,255,.7)'); txt('m',bx,by-bs/2,'#fff',12,'center','middle',true);
   } else {
     const px=V.X(S.x), py=V.Y(S.y);
-    if(cur.type==='loop'||cur.type==='projectile'){ circ(px,py,Math.max(6,bs*0.36),'#ff6b7a','#fff',1.5); }
+    if(cur.type==='loop'||cur.type==='projectile'||cur.type==='arc'){ circ(px,py,Math.max(6,bs*0.36),'#ff6b7a','#fff',1.5); }
     else if(cur.type==='incline'){
       ctx.save(); ctx.translate(px,py); ctx.rotate(cur.st.dir==='up'?-cur.th:cur.th);
       rect(-bs/2,-bs,bs,bs,'#4f8cff','rgba(255,255,255,.7)'); txt('m',0,-bs/2,'#fff',12,'center','middle',true); ctx.restore();
@@ -3077,7 +3105,7 @@ function drawMechCombo(S,P){
     }
   }
   if(mp.forces){
-    const px=V.X(S.x), py=V.Y(S.y)-(cur.type==='loop'||cur.type==='projectile'?0:bs/2);
+    const px=V.X(S.x), py=V.Y(S.y)-(cur.type==='loop'||cur.type==='projectile'||cur.type==='arc'?0:bs/2);
     const kv=42/Math.max(Math.hypot(S.vx,S.vy),3);
     arrow(px,py-bs*0.7,px+S.vx*kv,py-bs*0.7-S.vy*kv,C.v,'v',2);
   }
@@ -3104,6 +3132,8 @@ function emFieldsAt(lays,x,y){
       else if(z.type==='deflect') Ey=z.E;
       else if(z.type==='bfield') B=z.B;
       else if(z.type==='cross'){ Ey=z.E; B=z.B; }
+      else if(z.type==='splitB'){ B=(y>=0?z.Btop:z.Bbot); }
+      else if(z.type==='angE'){ const ar=z.ang*deg; Ex=z.E*Math.cos(ar); Ey=z.E*Math.sin(ar); }
       else if(z.type==='circleB'){ if((x-l.cx)**2+(y-l.cy)**2<=z.R*z.R) B=z.B; }
       break;
     }
@@ -3116,7 +3146,7 @@ function initEmCombo(P){
   const h=Math.max(6,maxH,totalW*0.38);
   const r=ep.ang*deg;
   const S={domain:'em',lays,bounds:[-Math.max(1.5,totalW*0.08),totalW+Math.max(1.5,totalW*0.08),-h,h],
-    x:0,y:0,vx:ep.v0*Math.cos(r),vy:ep.v0*Math.sin(r),trail:[[0,0]],zoneIdx:0,visited:new Set([0]),
+    x:0,y:0,vx:ep.v0*Math.cos(r),vy:ep.v0*Math.sin(r),trail:[[0,0]],zoneIdx:0,visited:new Set([0]),crossings:0,prevY:0,
     stageLog:[{name:`${CIR[0]} ${EM_DEFS[lays[0].type].name}`,t:0,v:ep.v0,note:'粒子入射'}],markers:[]};
   if(ep.v0===0&&lays[0].type==='acc'&&lays[0].z.E===0){ S.done=true; S.msg='初速度为 0 且第一场区无加速电场'; }
   return S;
@@ -3139,6 +3169,10 @@ function stepEmCombo(S,P,dt){
     }
   }
   const [,,,zi]=emFieldsAt(S.lays,S.x,S.y);
+  if(zi>=0&&S.lays[zi].type==='splitB'&&S.t>0.05&&sgn(oy)!==sgn(S.y)&&oy!==0){
+    S.crossings=(S.crossings||0)+1;
+    if(S.crossings<=8) S.stageLog.push({name:`穿越 y=0 #${S.crossings}`,t:S.t,v:Math.hypot(S.vx,S.vy),note:`x=${f(S.x,2)}m`});
+  }
   if(zi>=0&&zi!==S.zoneIdx){
     const prev=S.zoneIdx; S.zoneIdx=zi; S.visited.add(zi);
     S.markers.push({x:S.t,label:`${CIR[prev]}→${CIR[zi]}`,color:'#7fd8ff'});
@@ -3177,6 +3211,21 @@ function drawEmCombo(S,P){
       if(z.E) earrows(x0,60,x1,H-10,'v',z.E>0,58);
       line(x0,0,x0,H,'rgba(199,125,255,.65)',1.5,[5,4]); line(x1,0,x1,H,'rgba(199,125,255,.65)',1.5,[5,4]);
       if(z.B) txt(`v选=${f(Math.abs(z.E/z.B),1)}`,(x0+x1)/2,92,'#d9b3ff',11,'center');
+    } else if(l.type==='splitB'){
+      const ym=V.Y(0);
+      rect(x0,0,x1-x0,ym,'rgba(92,157,255,.08)'); rect(x0,ym,x1-x0,H-ym,'rgba(34,211,166,.07)');
+      if(z.Btop) bsym(x0,0,x1,ym,z.Btop>0,40,x0,ym);
+      if(z.Bbot) bsym(x0,ym,x1,H,z.Bbot>0,40,x0,ym);
+      line(x0,ym,x1,ym,'#ffd166',1.6,[6,4]);
+      line(x0,0,x0,H,'rgba(127,156,255,.6)',1.5,[5,4]); line(x1,0,x1,H,'rgba(127,156,255,.6)',1.5,[5,4]);
+      txt(`B₁=${z.Btop}T ${z.Btop>0?'⊙':'⊗'}`,x0+10,94,'#9fb6ff',11);
+      txt(`B₂=${z.Bbot}T ${z.Bbot>0?'⊙':'⊗'}`,x0+10,H-46,'#7ef5d4',11);
+    } else if(l.type==='angE'){
+      rect(x0,0,x1-x0,H,'rgba(255,169,77,.08)');
+      const ar=z.ang*deg, ux=Math.cos(ar), uy=-Math.sin(ar);
+      for(let xx=x0+24;xx<x1-10;xx+=52) for(let yy=82;yy<H-20;yy+=62) arrow(xx-ux*11,yy-uy*11,xx+ux*11,yy+uy*11,'rgba(255,169,77,.5)',null,1.4);
+      line(x0,0,x0,H,'rgba(255,169,77,.55)',1.5,[5,4]); line(x1,0,x1,H,'rgba(255,169,77,.55)',1.5,[5,4]);
+      txt(`E=${z.E} ∠${z.ang}°`,(x0+x1)/2,92,'#ffa94d',11,'center');
     } else if(l.type==='drift'){
       rect(x0,0,x1-x0,H,'rgba(255,255,255,.015)');
       if(z.screen){ rect(x1-2,55,5,H-75,'#2c6e5a'); txt('荧光屏',x1,46,'#22d3a6',11,'center'); }
@@ -3326,369 +3375,6 @@ function renderComboControls(box){
   }
 }
 
-/* ===================== 14. 拍题 / 文本智能解析与导入 ===================== */
-const SAMPLE_PROBLEMS=[
-  ['斜面+传送带+平抛','质量为1kg的滑块从倾角30°、长8m、动摩擦因数μ=0.2的斜面顶端静止滑下，进入长8m、速度v带=4m/s的水平传送带(μ=0.25)，离开后从高5m平台水平飞出做平抛运动，g=9.8m/s²。'],
-  ['弹簧+粗糙面+圆轨道','质量m=0.5kg的小物块将劲度系数k=220N/m的弹簧压缩0.45m后静止释放，经长3m、μ=0.1的粗糙水平面后进入半径R=0.8m的竖直圆轨道内侧。'],
-  ['斜面+板块+平抛','质量m=1kg的滑块从倾角37°、长5m的光滑斜面顶端静止滑下，滑上质量M=2kg、长4m的静止木板(μ1=0.2，地面光滑)，滑离右端后从高3.2m处平抛。'],
-  ['加速+偏转+磁场','带正电粒子(q/m=1C/kg)从静止经宽2m、E=4V/m的加速电场加速，进入宽4m、间距6m、E=-1.2V/m的偏转电场，再进入宽5m、B=-1T的匀强磁场，最后打在宽3m右端的荧光屏上。'],
-  ['示波管偏转','电子从静止经加速电压U1=1000V加速，进入极板长L=8cm、间距d=2cm、偏转电压U2=100V的偏转电场，极板右端到荧光屏距离D=15cm。'],
-  ['回旋加速器','D形盒半径R=1.6m，磁感应强度B=1.5T，狭缝加速电压U=0.25V，带电粒子比荷q/m=1C/kg在回旋加速器中同步加速。'],
-  ['线框穿磁场','正方形线框边长L=1.2m，电阻R=1Ω，质量m=0.4kg，以v0=5.5m/s竖直下落穿过宽度H=2.6m、B=2.2T的匀强磁场。'],
-  ['远距离输电','发电厂输出功率P=100kW，电压U=250V，经升压比10倍的理想变压器升压后用R线=10Ω的输电线输送。'],
-  ['汽车恒加速启动','质量m=2000kg的汽车额定功率P=60kW，阻力f=2000N，以a=1.5m/s²恒定加速度启动。'],
-  ['半圆玻璃砖全反射','单色光从折射率n=1.5的半圆形玻璃砖圆心以入射角i=50°射向空气界面。'],
-  ['电磁感应导体棒','水平导轨间距L=1m，总电阻R=1Ω，磁感应强度B=1T垂直导轨平面，导体棒ab质量m=0.5kg，在水平恒力F=2N作用下由静止开始运动。'],
-];
-
-const AI_PROVS={
-  qwen:{url:'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',model:'qwen-vl-max'},
-  zhipu:{url:'https://open.bigmodel.cn/api/paas/v4/chat/completions',model:'glm-4v-flash'},
-  openai:{url:'https://api.openai.com/v1/chat/completions',model:'gpt-4o-mini'},
-  gemini:{url:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',model:'gemini-2.0-flash'},
-  custom:{url:'',model:''},
-};
-
-function normText(s){
-  return String(s||'')
-    .replace(/[，、；]/g,',').replace(/[：]/g,':').replace(/[（]/g,'(').replace(/[）]/g,')').replace(/[。！]/g,'. ')
-    .replace(/[０-９]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-65248))
-    .replace(/[．]/g,'.').replace(/[＝]/g,'=').replace(/[－–—]/g,'-').replace(/[＋]/g,'+')
-    .replace(/[₀]/g,'0').replace(/[₁]/g,'1').replace(/[₂]/g,'2').replace(/[₃]/g,'3')
-    .replace(/\s+/g,' ').trim();
-}
-function pickNum(str,re,mult=1){
-  const m=str.match(re); if(!m) return null;
-  const v=parseFloat(m[1]); return Number.isFinite(v)?v*mult:null;
-}
-function sanitizePlan(raw){
-  if(!raw||typeof raw!=='object') return null;
-  const mode=raw.mode;
-  const out={ok:true,mode,title:String(raw.title||'物理演示方案'),summary:String(raw.summary||''),modelKey:'',params:{},combo:null,extracted:[],notes:Array.isArray(raw.notes)?raw.notes.slice():[]};
-  if(mode==='combo_mech'&&raw.combo&&Array.isArray(raw.combo.stages)&&raw.combo.stages.length){
-    const stages=raw.combo.stages.slice(0,6).filter(s=>s&&MECH_DEFS[s.type]).map(s=>{
-      const clean=makeStage(MECH_DEFS,s.type);
-      for(const fl of MECH_DEFS[s.type].fields){
-        if(s[fl.k]==null) continue;
-        if(fl.type==='select'&&fl.choices.some(c=>c[0]===s[fl.k])) clean[fl.k]=s[fl.k];
-        else if(fl.type==='check') clean[fl.k]=!!s[fl.k];
-        else { const v=parseFloat(s[fl.k]); if(Number.isFinite(v)) clean[fl.k]=clamp(v,fl.min,fl.max); }
-      }
-      return clean;
-    });
-    if(!stages.length) return null;
-    out.modelKey='combo';
-    out.combo={domain:'mech',mech:{m:clamp(parseFloat(raw.combo.m)||1,0.1,10),v0:clamp(parseFloat(raw.combo.v0)||0,0,20),g:clamp(parseFloat(raw.combo.g)||9.8,1,20),cam:'all',forces:true,stages}};
-    out.extracted=stages.map((s,i)=>[`${CIR[i]} ${MECH_DEFS[s.type].name}`,MECH_DEFS[s.type].fields.map(fl=>{ let vv=s[fl.k]; if(fl.type==='select'){ const ch=fl.choices.find(c=>c[0]===vv); if(ch) vv=ch[1]; } return `${fl.l.replace(/\(.*\)/,'')}=${vv}`; }).join(' · ')]);
-    return out;
-  }
-  if(mode==='combo_em'&&raw.combo&&Array.isArray(raw.combo.zones)&&raw.combo.zones.length){
-    const zones=raw.combo.zones.slice(0,6).filter(z=>z&&EM_DEFS[z.type]).map(z=>{
-      const clean=makeStage(EM_DEFS,z.type);
-      for(const fl of EM_DEFS[z.type].fields){
-        if(z[fl.k]==null) continue;
-        if(fl.type==='select'&&fl.choices.some(c=>c[0]===z[fl.k])) clean[fl.k]=z[fl.k];
-        else if(fl.type==='check') clean[fl.k]=!!z[fl.k];
-        else { const v=parseFloat(z[fl.k]); if(Number.isFinite(v)) clean[fl.k]=clamp(v,fl.min,fl.max); }
-      }
-      return clean;
-    });
-    if(!zones.length) return null;
-    out.modelKey='combo';
-    out.combo={domain:'em',em:{qm:clamp(parseFloat(raw.combo.qm)||1,-5,5)||1,v0:clamp(parseFloat(raw.combo.v0)||0,0,15),ang:clamp(parseFloat(raw.combo.ang)||0,-60,60),grav:!!raw.combo.grav,forces:true,zones}};
-    out.extracted=zones.map((z,i)=>[`${CIR[i]} ${EM_DEFS[z.type].name}`,EM_DEFS[z.type].fields.map(fl=>`${fl.l.replace(/\(.*\)/,'')}=${z[fl.k]}`).join(' · ')]);
-    return out;
-  }
-  const mk=raw.modelKey;
-  if(mk&&MODELS[mk]&&mk!=='combo'){
-    out.mode='single'; out.modelKey=mk; out.params={};
-    const Mref=MODELS[mk];
-    for(const c of Mref.controls){
-      if(!c.id||raw.params==null||raw.params[c.id]==null) continue;
-      const val=raw.params[c.id];
-      if(c.type==='select'&&c.choices.some(ch=>ch[0]===String(val))) out.params[c.id]=String(val);
-      else if(c.type==='check') out.params[c.id]=!!val;
-      else if(!c.type){ const v=parseFloat(val); if(Number.isFinite(v)) out.params[c.id]=clamp(v,c.min,c.max); }
-    }
-    out.extracted=Object.entries(out.params).map(([k,v])=>{ const c=Mref.controls.find(cc=>cc.id===k); return [c?c.label:k,String(v)+(c&&c.unit?' '+c.unit:'')]; });
-    return out;
-  }
-  return null;
-}
-
-function parsePhysicsProblem(rawText){
-  const t=normText(rawText);
-  if(!t) return {ok:false,title:'未输入内容',notes:['请先输入或粘贴题目文字，或使用 OCR / AI 识题。']};
-
-  const g=pickNum(t,/g\s*=\s*([0-9.]+)/i)||9.8;
-  const mGlob=pickNum(t,/质量(?:为|是)?\s*(?:m\s*=?\s*)?([0-9.]+)\s*kg/i)||pickNum(t,/(?:^|[, ])m\s*=\s*([0-9.]+)\s*kg/i)||1;
-  const v0Glob=pickNum(t,/初速度(?:为|是)?\s*(?:v0?\s*=?\s*)?([0-9.]+)\s*m\/s/i)||pickNum(t,/v0\s*=\s*([0-9.]+)/i)||0;
-  const qmGlob=pickNum(t,/比荷(?:为)?\s*(?:q\/m\s*=?\s*)?([+-]?[0-9.]+)/i)||(t.includes('负电')?-1:1);
-  const notes=[];
-
-  // Detect ordered EM zones
-  const emHits=[];
-  const addEm=(type,re)=>{ const m=t.match(re); if(m) emHits.push({type,idx:m.index}); };
-  addEm('acc',/加速电场|加速电压|经[^,]{0,12}加速/);
-  addEm('deflect',/偏转电场|偏转电压|平行板|极板/);
-  addEm('cross',/正交|速度选择器|复合场/);
-  addEm('circleB',/圆形磁场|圆磁场/);
-  addEm('bfield',/匀强磁场|磁场/);
-  addEm('drift',/荧光屏|光屏/);
-  emHits.sort((a,b)=>a.idx-b.idx);
-  // Deduplicate circleB vs bfield overlapping
-  const emZonesRaw=emHits.filter((h,i)=>!(h.type==='bfield'&&emHits.some(o=>o.type==='circleB'&&Math.abs(o.idx-h.idx)<6)));
-
-  const hasOnlyOscilloscope=emZonesRaw.length>0&&emZonesRaw.every(z=>z.type==='acc'||z.type==='deflect'||z.type==='drift')&&emZonesRaw.some(z=>z.type==='deflect');
-  if(hasOnlyOscilloscope&&!/B\s*=/.test(t)){
-    const params={};
-    if(t.includes('质子')) params.par='p'; else if(/α|alpha/i.test(t)) params.par='a'; else params.par='e';
-    const U1=pickNum(t,/U1\s*=\s*([0-9.]+)/i)||pickNum(t,/加速电压(?:为)?\s*([0-9.]+)\s*V/i);
-    const U2=pickNum(t,/U2\s*=\s*([+-]?[0-9.]+)/i)||pickNum(t,/偏转电压(?:为)?\s*([+-]?[0-9.]+)\s*V/i);
-    const Lcm=pickNum(t,/L\s*=\s*([0-9.]+)\s*cm/i)||pickNum(t,/极板长(?:度)?(?:为)?\s*([0-9.]+)\s*cm/i)||pickNum(t,/L\s*=\s*([0-9.]+)\s*m(?![a-z])/i,100);
-    const dcm=pickNum(t,/d\s*=\s*([0-9.]+)\s*cm/i)||pickNum(t,/间距(?:为)?\s*([0-9.]+)\s*cm/i)||pickNum(t,/d\s*=\s*([0-9.]+)\s*m(?![a-z])/i,100);
-    const Dcm=pickNum(t,/D\s*=\s*([0-9.]+)\s*cm/i)||pickNum(t,/屏距(?:离)?(?:为)?\s*([0-9.]+)\s*cm/i)||pickNum(t,/D\s*=\s*([0-9.]+)\s*m(?![a-z])/i,100);
-    if(U1!=null) params.U1=U1; if(U2!=null) params.U2=U2; if(Lcm!=null) params.L=Lcm; if(dcm!=null) params.d=dcm; if(Dcm!=null) params.D=Dcm;
-    return sanitizePlan({mode:'single',modelKey:'efield',title:'电场加速与偏转（示波管）',summary:'识别为加速电场 + 偏转电场 + 荧光屏经典示波管模型。',params,notes});
-  }
-
-  // Optics & New Mechanics models (priority exact keywords)
-  if(/光导纤维|光纤|玻璃球/.test(t)){
-    const mode=/光纤|光导纤维/.test(t)?'fiber':'sphere';
-    const params={mode}; const n1=pickNum(t,/n1?\s*=\s*([0-9.]+)/i), n2=pickNum(t,/n2\s*=\s*([0-9.]+)/i), i0=pickNum(t,/i0?\s*=\s*([0-9.]+)/i);
-    if(n1!=null) params.n1=n1; if(n2!=null) params.n2=n2; if(i0!=null) params.i0=i0;
-    return sanitizePlan({mode:'single',modelKey:'optics_sphere',title:'光导纤维与透明球',summary:'识别为光导纤维全反射或透明球折射模型。',params,notes});
-  }
-  if(/双缝|单缝衍射|条纹间距/.test(t)){
-    const mode=/单缝/.test(t)?'ss':'ds';
-    const params={mode,light:/白光/.test(t)?'white':'mono'};
-    const lam=pickNum(t,/(?:λ|波长)\s*=?\s*([0-9.]+)\s*nm/i), d=pickNum(t,/d\s*=\s*([0-9.]+)\s*mm/i), L=pickNum(t,/L\s*=\s*([0-9.]+)\s*m/i);
-    if(lam!=null) params.lam=lam; if(d!=null) params.d=d; if(L!=null) params.L=L;
-    return sanitizePlan({mode:'single',modelKey:'doubleslit',title:'双缝干涉与单缝衍射',summary:'识别为波动光学干涉/衍射模型。',params,notes});
-  }
-  if(/劈尖|牛顿环|增透膜|薄膜干涉/.test(t)){
-    const mode=/牛顿环/.test(t)?'newton':/增透膜/.test(t)?'ar':'wedge';
-    return sanitizePlan({mode:'single',modelKey:'thinfilm',title:'薄膜干涉',summary:'识别为薄膜干涉（劈尖/牛顿环/增透膜）模型。',params:{mode},notes});
-  }
-  if(/玻璃砖|三棱镜|全反射|折射率|折射角/.test(t)){
-    const mode=/平行玻璃砖/.test(t)?'slab':/三棱镜|棱镜/.test(t)?'prism':'semi';
-    const params={mode,disp:/白光|复色|色散/.test(t)?'white':'mono'};
-    const n=pickNum(t,/n\s*=\s*([0-9.]+)/i), i=pickNum(t,/i\s*=\s*([0-9.]+)\s*°?/i)||pickNum(t,/入射角(?:为)?\s*([0-9.]+)/i);
-    if(n!=null) params.n=n; if(i!=null) params.i=i;
-    return sanitizePlan({mode:'single',modelKey:'refract',title:'折射、全反射与色散',summary:'识别为几何光学折射/全反射模型。',params,notes});
-  }
-  if(/阿特伍德|滑轮.*连接|连接体/.test(t)){
-    const mode=/推力|水平/.test(t)?'push':/桌面|桌边/.test(t)?'table':'atwood';
-    return sanitizePlan({mode:'single',modelKey:'atwood',title:'连接体与滑轮',summary:'识别为整体法与隔离法连接体模型。',params:{mode},notes});
-  }
-  if(/汽车.*启动|额定功率|恒定功率/.test(t)){
-    const mode=/恒定功率|恒功率/.test(t)?'const_p':'const_a';
-    const params={mode};
-    const m=pickNum(t,/m\s*=\s*([0-9.]+)\s*kg/i), Pr=pickNum(t,/P(?:额)?\s*=\s*([0-9.]+)\s*kW/i), fr=pickNum(t,/f\s*=\s*([0-9.]+)\s*N/i), a0=pickNum(t,/a0?\s*=\s*([0-9.]+)/i);
-    if(m!=null) params.m=m; if(Pr!=null) params.Pr=Pr; if(fr!=null) params.f=fr; if(a0!=null) params.a0=a0;
-    return sanitizePlan({mode:'single',modelKey:'carstart',title:'汽车启动模型',summary:'识别为机动车 P=Fv 启动模型。',params,notes});
-  }
-  if(/人船|子弹打木块|子弹.*木块|穿透木块/.test(t)){
-    const mode=/子弹/.test(t)?'bullet':'boat';
-    return sanitizePlan({mode:'single',modelKey:'manboat',title:'人船与子弹打木块',summary:'识别为水平动量守恒经典模型。',params:{mode},notes});
-  }
-  if(/机械波|横波|波源干涉|上下坡/.test(t)){
-    const mode=/干涉|双波源/.test(t)?'interf':'travel';
-    const lam=pickNum(t,/(?:λ|波长)\s*=?\s*([0-9.]+)/i), T=pickNum(t,/T\s*=\s*([0-9.]+)/i);
-    const params={mode}; if(lam!=null) params.lam=lam; if(T!=null) params.T=T;
-    return sanitizePlan({mode:'single',modelKey:'mechwave',title:'机械波与波的干涉',summary:'识别为机械波传播或双波源干涉模型。',params,notes});
-  }
-
-  // New single EM models (high-priority exact keywords)
-  if(/回旋加速器|D形盒/.test(t)){
-    const params={}; const R=pickNum(t,/R\s*=\s*([0-9.]+)/i), B=pickNum(t,/B\s*=\s*([0-9.]+)/i), U=pickNum(t,/U\s*=\s*([0-9.]+)/i);
-    if(R!=null) params.R=R; if(B!=null) params.B=B; if(U!=null) params.U=U; if(qmGlob) params.qm=Math.abs(qmGlob);
-    return sanitizePlan({mode:'single',modelKey:'cyclotron',title:'回旋加速器',summary:'识别为 D 形盒回旋加速器模型。',params,notes});
-  }
-  if(/霍尔效应|磁流体发电机|电磁流量计|霍尔电压/.test(t)){
-    const mode=/磁流体/.test(t)?'mhd':/流量计/.test(t)?'flow':/P型|空穴/.test(t)?'hall_p':'hall_e';
-    const params={mode}; const B=pickNum(t,/B\s*=\s*([+-]?[0-9.]+)/i), d=pickNum(t,/d\s*=\s*([0-9.]+)/i), v=pickNum(t,/v\s*=\s*([0-9.]+)/i);
-    if(B!=null) params.B=B; if(d!=null) params.d=d; if(v!=null) params.v=v;
-    return sanitizePlan({mode:'single',modelKey:'hall',title:'霍尔效应 / 磁流体 / 流量计',summary:'识别为洛伦兹力平衡建立横向电场的经典模型。',params,notes});
-  }
-  if(/远距离输电|变压器|中性面|交变电流|交流发电/.test(t)){
-    const mode=/输电|变压器/.test(t)?'trans':'gen';
-    const params={mode};
-    if(mode==='trans'){
-      const P0=pickNum(t,/P0?\s*=\s*([0-9.]+)\s*kW/i), U0=pickNum(t,/U1?\s*=\s*([0-9.]+)\s*V/i), k1=pickNum(t,/升压比?\s*([0-9.]+)/i), Rline=pickNum(t,/R线?\s*=\s*([0-9.]+)/i);
-      if(P0!=null) params.P0=P0; if(U0!=null) params.U0=U0; if(k1!=null){params.k1=k1;params.k2=k1;} if(Rline!=null) params.Rline=Rline;
-    } else {
-      const N=pickNum(t,/N\s*=\s*([0-9]+)/i), B=pickNum(t,/B\s*=\s*([0-9.]+)/i), S=pickNum(t,/S\s*=\s*([0-9.]+)/i), w=pickNum(t,/(?:ω|w)\s*=\s*([0-9.]+)/i);
-      if(N!=null) params.N=N; if(B!=null) params.B=B; if(S!=null) params.S=S; if(w!=null) params.w=w;
-    }
-    return sanitizePlan({mode:'single',modelKey:'acgen',title:'交变电流与远距离输电',summary:mode==='trans'?'识别为理想变压器与远距离输电模型。':'识别为正弦交流发电机模型。',params,notes});
-  }
-  if(/线框|线圈.*磁场|穿[过出]磁场/.test(t)){
-    const params={scene:/水平/.test(t)?'slide':/斜面/.test(t)?'slope':'fall',shape:/三角/.test(t)?'tri':'square'};
-    const L=pickNum(t,/L\s*=\s*([0-9.]+)/i), H=pickNum(t,/H\s*=\s*([0-9.]+)/i), B=pickNum(t,/B\s*=\s*([0-9.]+)/i), R=pickNum(t,/R\s*=\s*([0-9.]+)/i);
-    if(L!=null) params.L=L; if(H!=null) params.H=H; if(B!=null) params.B=B; if(R!=null) params.R=R; if(mGlob) params.m=mGlob; if(v0Glob) params.v0=v0Glob;
-    return sanitizePlan({mode:'single',modelKey:'wireframe',title:'线框进出有界磁场',summary:'识别为线框切割有界磁场模型。',params,notes});
-  }
-  if(/等量异种|等量同种|点电荷|等势面|等势线/.test(t)){
-    const params={q2:/同种/.test(t)?2:-2};
-    return sanitizePlan({mode:'single',modelKey:'pointcharge',title:'点电荷电场与等势面',summary:'识别为双点电荷静电场分布模型。',params,notes});
-  }
-  if(/等效重力/.test(t)){
-    return sanitizePlan({mode:'single',modelKey:'eqgrav',title:'等效重力场',summary:'识别为重力与匀强电场合成等效重力场模型。',params:{},notes});
-  }
-
-  // Conductor rod induction check (including capacitor rail)
-  if(/导轨|导体棒|切割磁感线/.test(t)){
-    const isCap=/电容/.test(t);
-    const params={mode:isCap?'cap':(/两棒|双棒|cd/.test(t)?'two':(/竖直/.test(t)?'v':'h'))};
-    const B=pickNum(t,/B\s*=\s*([0-9.]+)/i), L=pickNum(t,/L\s*=\s*([0-9.]+)/i), R=pickNum(t,/R\s*=\s*([0-9.]+)/i), C=pickNum(t,/C\s*=\s*([0-9.]+)/i);
-    const m1=pickNum(t,/m1?\s*=\s*([0-9.]+)\s*kg/i), F=pickNum(t,/F\s*=\s*([0-9.]+)\s*N/i), mu=pickNum(t,/(?:μ|mu)\s*=\s*([0-9.]+)/i), U0=pickNum(t,/U0?\s*=\s*([0-9.]+)/i);
-    if(B!=null) params.B=B; if(L!=null) params.L=L; if(R!=null) params.R=R; if(C!=null) params.C=C; if(U0!=null) params.U0=U0; if(m1!=null) params.m1=m1; if(F!=null) params.F=F; if(mu!=null) params.mu=mu;
-    if(v0Glob) params.v0=v0Glob;
-    return sanitizePlan({mode:'single',modelKey:'induction',title:'电磁感应导体棒'+(isCap?'（含容）':''),summary:'识别为导轨切割磁感线导体棒模型。',params,notes});
-  }
-  if(/电容器|液滴/.test(t)&&!/偏转/.test(t)){
-    const mode=/断开|断电/.test(t)?'disc':'conn';
-    const params={mode}; const d=pickNum(t,/d\s*=\s*([0-9.]+)\s*cm/i), er=pickNum(t,/(?:εr?|介电常数)\s*=?\s*([0-9.]+)/i);
-    if(d!=null) params.d=d; if(er!=null) params.er=er;
-    return sanitizePlan({mode:'single',modelKey:'capacitor',title:'电容器动态分析与液滴',summary:'识别为平行板电容器动态分析模型。',params,notes});
-  }
-
-  // Multi-zone EM combo
-  if(emZonesRaw.length>=2&&emZonesRaw.some(z=>z.type==='bfield'||z.type==='cross'||z.type==='circleB')){
-    const zones=emZonesRaw.slice(0,6).map((h,i)=>{
-      const sStart=i===0?0:Math.max(0,h.idx-26);
-      const sEnd=i<emZonesRaw.length-1?Math.min(t.length,emZonesRaw[i+1].idx+2):t.length;
-      const seg=t.slice(sStart,sEnd);
-      const ov={};
-      const w=pickNum(seg,/宽(?:度)?(?:为)?\s*([0-9.]+)\s*m/i)||pickNum(seg,/L\s*=\s*([0-9.]+)\s*m/i);
-      const E=pickNum(seg,/E\s*=\s*([+-]?[0-9.]+)/i);
-      const B=pickNum(seg,/B\s*=\s*([+-]?[0-9.]+)/i);
-      const d=pickNum(seg,/间距(?:为)?\s*([0-9.]+)\s*m/i)||pickNum(seg,/d\s*=\s*([0-9.]+)\s*m/i);
-      const R=pickNum(seg,/R\s*=\s*([0-9.]+)\s*m/i)||pickNum(seg,/半径(?:为)?\s*([0-9.]+)\s*m/i);
-      if(w!=null) ov.w=w; if(E!=null) ov.E=E; if(B!=null) ov.B=B; if(d!=null) ov.d=d; if(R!=null) ov.R=R;
-      if(h.type==='drift') ov.screen=true;
-      return makeStage(EM_DEFS,h.type,ov);
-    });
-    notes.push('提示：电磁场数值已按文中顺序分段匹配，如某场区正负方向与题图相反，请在右侧微调符号。');
-    return sanitizePlan({mode:'combo_em',title:'电磁学多场区组合',summary:`识别出 ${zones.length} 个串联场区：${zones.map(z=>EM_DEFS[z.type].name).join(' → ')}。`,
-      combo:{qm:qmGlob,v0:v0Glob,ang:0,grav:/重力/.test(t)&&!/忽略重力|不计重力/.test(t),zones},notes});
-  }
-
-  // Detect ordered Mechanics stages
-  const mHits=[];
-  const addM=(type,re)=>{ const m=t.match(re); if(m) mHits.push({type,idx:m.index}); };
-  addM('incline',/斜面|斜坡/);
-  addM('spring',/弹簧/);
-  addM('conveyor',/传送带/);
-  addM('plank',/木板|板块|平板车/);
-  addM('collision',/碰撞|相撞|撞击/);
-  addM('loop',/圆轨道|圆形轨道|半圆轨道|圆管/);
-  addM('flat',/粗糙水平面|水平地面|水平轨道|水平面/);
-  addM('projectile',/平抛|斜抛|水平飞[出入]|抛出|飞离/);
-  mHits.sort((a,b)=>a.idx-b.idx);
-
-  if(mHits.length>=2){
-    const stages=mHits.slice(0,6).map((h,i)=>{
-      const sStart=i===0?0:Math.max(0,h.idx-24);
-      const sEnd=i<mHits.length-1?Math.min(t.length,mHits[i+1].idx):t.length;
-      const seg=t.slice(sStart,sEnd);
-      const ov={};
-      if(h.type==='incline'){
-        ov.dir=(i>0&&!/滑下/.test(seg)&&/冲上|上滑|沿斜面向上/.test(seg))?'up':(i>0&&/上/.test(seg)?'up':'down');
-        const th=pickNum(seg,/倾角(?:为)?\s*([0-9.]+)\s*°?/i)||pickNum(seg,/θ\s*=\s*([0-9.]+)/i);
-        const L=pickNum(seg,/长(?:度)?(?:为)?\s*([0-9.]+)\s*m/i)||pickNum(seg,/L\s*=\s*([0-9.]+)\s*m/i);
-        const mu=pickNum(seg,/(?:μ|mu|u)\s*1?\s*=\s*([0-9.]+)/i);
-        if(th!=null) ov.theta=th; if(L!=null) ov.L=L; if(/光滑/.test(seg)) ov.mu=0; else if(mu!=null) ov.mu=mu;
-      } else if(h.type==='spring'){
-        const k=pickNum(seg,/k\s*=\s*([0-9.]+)/i)||pickNum(seg,/劲度系数(?:为)?\s*([0-9.]+)/i);
-        const x0=pickNum(seg,/压缩(?:了)?\s*([0-9.]+)\s*m/i)||pickNum(seg,/压缩(?:了)?\s*([0-9.]+)\s*cm/i,0.01);
-        if(k!=null) ov.k=k; if(x0!=null) ov.x0=x0;
-      } else if(h.type==='conveyor'){
-        const L=pickNum(seg,/长(?:度)?(?:为)?\s*([0-9.]+)\s*m/i);
-        const vb=pickNum(seg,/v带\s*=\s*([+-]?[0-9.]+)/i)||pickNum(seg,/速度(?:为)?\s*([+-]?[0-9.]+)\s*m\/s/i);
-        const mu=pickNum(seg,/(?:μ|mu|u)\s*=\s*([0-9.]+)/i);
-        if(L!=null) ov.L=L; if(vb!=null) ov.vb=vb; if(mu!=null) ov.mu=mu;
-      } else if(h.type==='plank'){
-        const M=pickNum(seg,/M\s*=\s*([0-9.]+)\s*kg/i)||pickNum(seg,/质量(?:为)?\s*M?\s*=?\s*([0-9.]+)\s*kg/i);
-        const L=pickNum(seg,/长(?:度)?(?:为)?\s*([0-9.]+)\s*m/i);
-        const mu1=pickNum(seg,/(?:μ|mu|u)1\s*=\s*([0-9.]+)/i)||pickNum(seg,/(?:μ|mu|u)\s*=\s*([0-9.]+)/i);
-        const mu2=pickNum(seg,/(?:μ|mu|u)2\s*=\s*([0-9.]+)/i);
-        if(M!=null) ov.M=M; if(L!=null) ov.L=L; if(mu1!=null) ov.mu1=mu1;
-        if(/地面光滑/.test(seg)) ov.mu2=0; else if(mu2!=null) ov.mu2=mu2;
-      } else if(h.type==='collision'){
-        const m2=pickNum(seg,/m2?\s*=\s*([0-9.]+)\s*kg/i);
-        const e=/完全非弹性|粘|共速/.test(seg)?0:(/弹性/.test(seg)?1:pickNum(seg,/e\s*=\s*([0-9.]+)/i));
-        if(m2!=null) ov.m2=m2; if(e!=null) ov.e=e;
-      } else if(h.type==='loop'){
-        const R=pickNum(seg,/半径(?:为)?\s*R?\s*=?\s*([0-9.]+)\s*m/i)||pickNum(seg,/R\s*=\s*([0-9.]+)\s*m/i);
-        if(R!=null) ov.R=R; if(/圆管/.test(seg)) ov.constr='rod';
-      } else if(h.type==='flat'){
-        const L=pickNum(seg,/长(?:度)?(?:为)?\s*([0-9.]+)\s*m/i);
-        const mu=pickNum(seg,/(?:μ|mu|u)\s*=\s*([0-9.]+)/i);
-        const F=pickNum(seg,/F\s*=\s*([+-]?[0-9.]+)\s*N/i);
-        if(L!=null) ov.L=L; if(mu!=null) ov.mu=mu; if(F!=null) ov.F=F;
-      } else if(h.type==='projectile'){
-        const hval=pickNum(seg,/高(?:度)?(?:为)?\s*h?\s*=?\s*([0-9.]+)\s*m/i)||pickNum(seg,/h\s*=\s*([0-9.]+)\s*m/i);
-        if(hval!=null) ov.h=hval;
-      }
-      return makeStage(MECH_DEFS,h.type,ov);
-    });
-    return sanitizePlan({mode:'combo_mech',title:'力学多过程组合',summary:`识别出 ${stages.length} 个串联环节：${stages.map(s=>MECH_DEFS[s.type].name).join(' → ')}。`,
-      combo:{m:mGlob,v0:v0Glob,g,stages},notes});
-  }
-
-  // Fallback single model matching
-  if(/卫星|天体|轨道|宇宙速度|近地点|远地点|地球/.test(t)){
-    const h=pickNum(t,/h\s*=\s*([0-9.]+)\s*km/i)||pickNum(t,/高度(?:为)?\s*([0-9.]+)\s*km/i);
-    return sanitizePlan({mode:'single',modelKey:'orbit',title:'天体运动与卫星变轨',summary:'识别为万有引力与卫星轨道模型。',params:h!=null?{h}:{},notes});
-  }
-  if(/单摆|弹簧振子|简谐/.test(t)){
-    const params={type:/单摆/.test(t)?'pend':(/竖直/.test(t)?'vs':'hs')};
-    const L=pickNum(t,/L\s*=\s*([0-9.]+)/i), k=pickNum(t,/k\s*=\s*([0-9.]+)/i), A=pickNum(t,/A\s*=\s*([0-9.]+)/i);
-    if(L!=null) params.L=L; if(k!=null) params.k=k; if(A!=null) params.A=A; if(mGlob) params.m=mGlob;
-    return sanitizePlan({mode:'single',modelKey:'osc',title:'简谐振动',summary:'识别为单摆或弹簧振子简谐运动模型。',params,notes});
-  }
-  if(/传送带/.test(t)){
-    const params={}; const th=pickNum(t,/倾角(?:为)?\s*([0-9.]+)/i), vb=pickNum(t,/v带?\s*=\s*([+-]?[0-9.]+)/i), mu=pickNum(t,/(?:μ|mu)\s*=\s*([0-9.]+)/i), L=pickNum(t,/L\s*=\s*([0-9.]+)/i);
-    if(th!=null) params.theta=th; if(vb!=null) params.vb=vb; if(mu!=null) params.mu=mu; if(L!=null) params.L=L; if(v0Glob) params.v0=v0Glob;
-    return sanitizePlan({mode:'single',modelKey:'conveyor',title:'传送带模型',summary:'识别为单一传送带模型。',params,notes});
-  }
-  if(/木板|板块/.test(t)){
-    const params={}; const M=pickNum(t,/M\s*=\s*([0-9.]+)/i), L=pickNum(t,/L\s*=\s*([0-9.]+)/i), mu1=pickNum(t,/(?:μ|mu)1\s*=\s*([0-9.]+)/i);
-    if(M!=null) params.M=M; if(L!=null) params.L=L; if(mu1!=null) params.mu1=mu1; if(mGlob) params.m=mGlob; if(v0Glob) params.v1=v0Glob;
-    return sanitizePlan({mode:'single',modelKey:'plank',title:'板块模型',summary:'识别为滑块-木板模型。',params,notes});
-  }
-  if(/碰撞|相撞/.test(t)){
-    const params={}; if(/完全非弹性/.test(t)) params.e=0; else if(/弹性/.test(t)) params.e=1;
-    const m2=pickNum(t,/m2\s*=\s*([0-9.]+)/i); if(m2!=null) params.m2=m2; if(mGlob) params.m1=mGlob; if(v0Glob) params.v1=v0Glob;
-    return sanitizePlan({mode:'single',modelKey:'collision',title:'碰撞与动量',summary:'识别为两体碰撞模型。',params,notes});
-  }
-  if(/竖直.*圆|轻绳|轻杆|最高点/.test(t)){
-    const params={type:/轻杆|圆管/.test(t)?'rod':'rope'}; const R=pickNum(t,/R\s*=\s*([0-9.]+)/i);
-    if(R!=null) params.R=R; if(v0Glob) params.v0=v0Glob; if(mGlob) params.m=mGlob;
-    return sanitizePlan({mode:'single',modelKey:'circle',title:'竖直面圆周运动',summary:'识别为绳/杆竖直面圆周运动模型。',params,notes});
-  }
-  if(/斜面|斜坡/.test(t)){
-    const params={}; const th=pickNum(t,/倾角(?:为)?\s*([0-9.]+)/i), mu=pickNum(t,/(?:μ|mu)\s*=\s*([0-9.]+)/i), L=pickNum(t,/L\s*=\s*([0-9.]+)/i);
-    if(th!=null) params.theta=th; if(mu!=null) params.mu=mu; if(L!=null) params.L=L; if(v0Glob) params.v0=v0Glob; if(mGlob) params.m=mGlob;
-    return sanitizePlan({mode:'single',modelKey:'incline',title:'斜面滑块',summary:'识别为单斜面滑块模型。',params,notes});
-  }
-  if(/磁场|洛伦兹/.test(t)){
-    const isComp=/电场|速度选择器|复合场/.test(t);
-    const params={}; const B=pickNum(t,/B\s*=\s*([+-]?[0-9.]+)/i), E=pickNum(t,/E\s*=\s*([+-]?[0-9.]+)/i);
-    if(B!=null) params.B=B; if(isComp&&E!=null) params.E=E; if(qmGlob) params.qm=qmGlob; if(v0Glob) params[isComp?'v0':'v']=v0Glob;
-    return sanitizePlan({mode:'single',modelKey:isComp?'composite':'bfield',title:isComp?'复合场与组合场':'磁场中的圆周运动',summary:'识别为带电粒子在场中运动模型。',params,notes});
-  }
-  if(/平抛|斜抛|抛体|抛出/.test(t)){
-    const params={}; const h=pickNum(t,/h\s*=\s*([0-9.]+)\s*m/i)||pickNum(t,/高(?:度)?(?:为)?\s*([0-9.]+)\s*m/i);
-    const th=pickNum(t,/角(?:度)?(?:为)?\s*([0-9.]+)/i);
-    if(h!=null) params.h=h; if(th!=null) params.theta=th; if(v0Glob) params.v0=v0Glob; params.g=g;
-    return sanitizePlan({mode:'single',modelKey:'projectile',title:'抛体运动',summary:'识别为抛体运动模型。',params,notes});
-  }
-  return {ok:false,title:'未能确定具体模型',notes:['建议包含明确的物理模型关键词（如“斜面”“传送带”“平抛”“圆轨道”“加速电场”“磁场”“导轨”等），或使用视觉 AI 识题。']};
-}
-
 /* ===================== 实时同步公式库 ===================== */
 const MODEL_FORMULAS={
   projectile:(S,P)=>[
@@ -3818,10 +3504,10 @@ const MODEL_FORMULAS={
       :[['等厚','Δ = 2nh + λ/2',`hmax = ${P.hmax} μm`,true],['判平','凹陷 → 条纹向顶脊弯曲',P.defect==='none'?'平整':P.defect==='dip'?'凹陷':'凸起']],
   combo:(S,P)=>{
     if(S.domain==='mech'){
-      const cur=S.lays[S.idx], eqMap={incline:'a = g(±sinθ − μcosθ)',spring:'F弹 = kx , ½kx² → ½mv²',flat:'a = (F − μmg)/m',conveyor:'f = −sgn(v−v带)μmg',collision:"mv₁+mv₂=mv₁'+mv₂'",plank:'Q₁ = μ₁mg·Δx相对',loop:'N + mgcosφ = mv²/R',projectile:'x=vx·t , y=y₀−½gt²'};
+      const cur=S.lays[S.idx], eqMap={incline:'a = g(±sinθ − μcosθ)',spring:'F弹 = kx , ½kx² → ½mv²',flat:'a = (F − μmg)/m',conveyor:'f = −sgn(v−v带)μmg',collision:"mv₁+mv₂=mv₁'+mv₂'",plank:'Q₁ = μ₁mg·Δx相对',loop:'N + mgcosφ = mv²/R',arc:'½mv² = Δ(mgh) , N=mv²/R+mg·sinθ',embrake:'F安 = B²w²v/R , Q=∫I²Rdt',bumper:'½kx² = ΔEk − Q摩',projectile:'x=vx·t , y=y₀−½gt²'};
       return [[`${CIR[S.idx]} ${MECH_DEFS[cur.type].name}`,eqMap[cur.type]||'',`v=${f(Math.hypot(S.vx,S.vy))} m/s · Q=${f(S.Q)} J`,true]];
     }
-    const cur=S.lays[S.zoneIdx], eqMap={acc:'qEx = ½mv²',deflect:'a = qEy/m (类平抛)',bfield:'r = mv/(qB)',circleB:'r = mv/(qB) 圆形场',cross:'v选 = |E / B|',drift:'匀速直线漂移'};
+    const cur=S.lays[S.zoneIdx], eqMap={acc:'qEx = ½mv²',deflect:'a = qEy/m (类平抛)',bfield:'r = mv/(qB)',circleB:'r = mv/(qB) 圆形场',cross:'v选 = |E / B|',splitB:'r₁/r₂ = |B₂/B₁| 周期往复',angE:'a = (q/m)E (斜向匀变速)',drift:'匀速直线漂移'};
     return [[`${CIR[S.zoneIdx]} ${EM_DEFS[cur.type].name}`,eqMap[cur.type]||'',`v=${f(Math.hypot(S.vx,S.vy))} m/s`,true]];
   },
 };
@@ -3829,7 +3515,7 @@ const MODEL_FORMULAS={
 /* ===================== 框架 ===================== */
 const ORDER=['projectile','incline','conveyor','plank','atwood','carstart','manboat','circle','osc','mechwave','collision','orbit','pointcharge','capacitor','efield','eqgrav','bfield','composite','cyclotron','hall','induction','wireframe','acgen','refract','optics_sphere','doubleslit','thinfilm'];
 let M=null, curKey='', P={}, S=null, curGraph=null, hist=[], running=false, speed=1, lastTs=0, infoT=0;
-let comboState=defaultComboP(), activePresetIdx=-1, refImageUrl=null, modalImageUrl=null, currentPlan=null, camStream=null;
+let comboState=defaultComboP(), activePresetIdx=-1;
 const $=id=>document.getElementById(id);
 
 function clearPresetActive(){ activePresetIdx=-1; document.querySelectorAll('#presets button').forEach(b=>b.classList.remove('active')); }
@@ -3840,13 +3526,10 @@ function setAsideTab(tab){
 function buildNav(){
   const nav=$('nav'); nav.innerHTML='';
   const addCat=label=>{ const d=document.createElement('div'); d.className='cat'; d.textContent=label; nav.appendChild(d); };
-  addCat('✦ 综合与工具');
+  addCat('✦ 综合实验室');
   const comboIt=document.createElement('div'); comboIt.className='item special'+(curKey==='combo'?' active':'');
-  comboIt.innerHTML='<span class="ic">🔗</span><span>多模型自由组合</span><span class="badge">NEW</span>';
+  comboIt.innerHTML='<span class="ic">🔗</span><span>多模型自由组合</span><span class="badge">18</span>';
   comboIt.onclick=()=>selectModel('combo'); nav.appendChild(comboIt);
-  const phIt=document.createElement('div'); phIt.className='item special';
-  phIt.innerHTML='<span class="ic">📷</span><span>拍题 / 识题演示</span>';
-  phIt.onclick=()=>openPhotoModal(); nav.appendChild(phIt);
 
   let cat='';
   for(const k of ORDER){
@@ -3866,18 +3549,22 @@ function selectModel(k,keepCombo){
 }
 function buildPresets(){
   const box=$('presets'); box.innerHTML='';
-  (M.presets||[]).forEach(([name,vals],idx)=>{
-    const b=document.createElement('button'); b.textContent=name;
-    b.className=(idx===activePresetIdx?'active':'');
-    b.onclick=()=>{
-      if(curKey==='combo'){
-        P.domain=vals.domain;
-        if(vals.mech) P.mech=clone(vals.mech);
-        if(vals.em) P.em=clone(vals.em);
-        comboState=P;
-      } else Object.assign(P,vals);
-      activePresetIdx=idx; buildPresets(); buildControls(); reset(); setRunning(true);
-    };
+  const list=M.presets||[];
+  if(curKey==='combo'){
+    const addGrp=title=>{ const d=document.createElement('div'); d.className='preset-grp'; d.textContent=title; box.appendChild(d); };
+    let emStarted=false;
+    addGrp('⚙ 力学 & 跨模块压轴 (12)');
+    list.forEach(([name,vals],idx)=>{
+      if(vals.domain==='em'&&!emStarted){ emStarted=true; addGrp('⚡ 电磁学多场区压轴 (6)'); }
+      const b=document.createElement('button'); b.textContent=name; b.className=(idx===activePresetIdx?'active':'');
+      b.onclick=()=>{ P.domain=vals.domain; if(vals.mech) P.mech=clone(vals.mech); if(vals.em) P.em=clone(vals.em); comboState=P; activePresetIdx=idx; buildPresets(); buildControls(); reset(); setRunning(true); };
+      box.appendChild(b);
+    });
+    return;
+  }
+  list.forEach(([name,vals],idx)=>{
+    const b=document.createElement('button'); b.textContent=name; b.className=(idx===activePresetIdx?'active':'');
+    b.onclick=()=>{ Object.assign(P,vals); activePresetIdx=idx; buildPresets(); buildControls(); reset(); setRunning(true); };
     box.appendChild(b);
   });
 }
@@ -3977,121 +3664,6 @@ function fit(){
   drawAll(true);
 }
 
-/* ---- Modal & Photo/OCR/AI wiring ---- */
-function loadAiCfg(){
-  try{ const c=JSON.parse(localStorage.getItem('gaokao_phys_ai_cfg')||'null'); if(c){ $('aiProv').value=c.prov||'qwen'; $('aiUrl').value=c.url||AI_PROVS.qwen.url; $('aiModel').value=c.model||AI_PROVS.qwen.model; $('aiKey').value=c.key||''; return; } }catch(e){}
-  $('aiUrl').value=AI_PROVS.qwen.url; $('aiModel').value=AI_PROVS.qwen.model;
-}
-function saveAiCfg(){
-  try{ localStorage.setItem('gaokao_phys_ai_cfg',JSON.stringify({prov:$('aiProv').value,url:$('aiUrl').value.trim(),model:$('aiModel').value.trim(),key:$('aiKey').value.trim()})); }catch(e){}
-}
-function stopCam(){
-  if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; }
-  $('camBox').classList.remove('show');
-}
-function openPhotoModal(){ $('photoModal').classList.add('open'); }
-function closePhotoModal(){ stopCam(); $('photoModal').classList.remove('open'); }
-function setModalImage(dataUrl){
-  modalImageUrl=dataUrl;
-  if(dataUrl){ $('modalImgPrev').src=dataUrl; $('modalImgPrev').style.display='block'; $('dropTip').style.display='none'; $('bClearImg').style.display=''; }
-  else { $('modalImgPrev').style.display='none'; $('dropTip').style.display=''; $('bClearImg').style.display='none'; }
-}
-function compressImage(src){
-  return new Promise((res,rej)=>{
-    const img=new Image();
-    img.onload=()=>{
-      const maxS=1280, sc=Math.min(1,maxS/Math.max(img.width,img.height));
-      const cv2=document.createElement('canvas'); cv2.width=Math.round(img.width*sc); cv2.height=Math.round(img.height*sc);
-      cv2.getContext('2d').drawImage(img,0,0,cv2.width,cv2.height);
-      res(cv2.toDataURL('image/jpeg',0.85));
-    };
-    img.onerror=()=>rej(new Error('图片读取失败'));
-    img.src=src;
-  });
-}
-function handleImageFile(file){
-  if(!file||!file.type.startsWith('image/')) return;
-  const rd=new FileReader();
-  rd.onload=async ()=>{ try{ setModalImage(await compressImage(rd.result)); $('aiStatus').textContent='图片已就绪，可点击“本地OCR识字”或“AI 视觉识题”。'; }catch(e){ $('aiStatus').textContent=e.message; } };
-  rd.readAsDataURL(file);
-}
-function renderPlanPreview(plan){
-  currentPlan=plan; const box=$('parsePreview'), btn=$('bApplyPlan');
-  if(!plan||!plan.ok){
-    box.className='prev-empty';
-    box.innerHTML=`<div style="color:#ff9aa5;font-weight:600;margin-bottom:6px">⚠ ${plan?plan.title:'解析失败'}</div>${(plan&&plan.notes||[]).map(n=>'• '+n).join('<br>')}`;
-    btn.disabled=true; btn.style.opacity='.45'; btn.style.cursor='not-allowed'; return;
-  }
-  const tag=plan.mode==='combo_mech'?'力学多过程组合':plan.mode==='combo_em'?'电磁多场区组合':'单模型精准演示';
-  box.className='';
-  box.innerHTML=`<div><span class="prev-tag">${tag}</span></div>
-    <div class="prev-title">${plan.title}</div>
-    <div class="prev-sum">${plan.summary}</div>
-    <div class="prev-list">${plan.extracted.map(([k,v])=>`<div class="pi"><span>${k}</span><b>${v}</b></div>`).join('')}</div>
-    ${plan.notes.length?`<div class="prev-notes">${plan.notes.join('<br>')}</div>`:''}`;
-  btn.disabled=false; btn.style.opacity='1'; btn.style.cursor='pointer';
-}
-function applyParsedPlan(plan){
-  if(!plan||!plan.ok) return;
-  if(plan.mode==='combo_mech'){
-    comboState.domain='mech'; comboState.mech=clone(plan.combo.mech); selectModel('combo',true);
-  } else if(plan.mode==='combo_em'){
-    comboState.domain='em'; comboState.em=clone(plan.combo.em); selectModel('combo',true);
-  } else {
-    selectModel(plan.modelKey); Object.assign(P,plan.params); buildControls(); reset();
-  }
-  if(modalImageUrl){ refImageUrl=modalImageUrl; $('refImgEl').src=refImageUrl; $('bRefImg').style.display=''; $('refImgPop').classList.add('show'); }
-  closePhotoModal(); setAsideTab('params'); setRunning(true);
-}
-async function runLocalOCR(){
-  if(!modalImageUrl){ $('aiStatus').textContent='请先上传或拍摄一张题目图片。'; return; }
-  $('aiStatus').textContent='正在按需加载 Tesseract.js OCR 引擎（首次约需数秒）…';
-  try{
-    if(!window.Tesseract){
-      await new Promise((res,rej)=>{
-        const sc=document.createElement('script'); sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-        const timer=setTimeout(()=>rej(new Error('加载 OCR 引擎超时（可能处于离线环境）')),15000);
-        sc.onload=()=>{ clearTimeout(timer); res(); }; sc.onerror=()=>{ clearTimeout(timer); rej(new Error('无法加载 Tesseract.js CDN（可能无网络）')); };
-        document.head.appendChild(sc);
-      });
-    }
-    const r=await window.Tesseract.recognize(modalImageUrl,'chi_sim+eng',{ logger:m=>{ if(m.status==='recognizing text') $('aiStatus').textContent=`OCR 识别中：${Math.round((m.progress||0)*100)}%`; } });
-    const txtOut=(r.data&&r.data.text||'').trim();
-    if(!txtOut){ $('aiStatus').textContent='OCR 未提取到文字，建议换清晰图片或直接输入文字。'; return; }
-    $('probText').value=txtOut;
-    $('aiStatus').textContent='OCR 识别完成，已自动离线解析！';
-    renderPlanPreview(parsePhysicsProblem(txtOut));
-  }catch(e){ $('aiStatus').textContent='OCR 失败：'+e.message+'（可直接手动输入题目文字使用离线解析）'; }
-}
-async function callVisionAI(){
-  const url=$('aiUrl').value.trim(), model=$('aiModel').value.trim(), key=$('aiKey').value.trim(), extra=$('probText').value.trim();
-  if(!url||!key){ $('aiCfgBox').open=true; $('aiStatus').textContent='请先在“配置视觉 AI 接口”中填写接口地址和 API Key，或点击“离线解析题目”。'; return; }
-  if(!modalImageUrl&&!extra){ $('aiStatus').textContent='请先上传图片或输入题目文字。'; return; }
-  saveAiCfg(); $('aiStatus').textContent='正在调用视觉 AI 解析题目，请稍候…';
-  const sys=`你是高考物理建模助手。请将用户题目解析为严格JSON（不要markdown代码块以外的说明）。
-可选模式：
-1) {"mode":"single","modelKey":"projectile|incline|conveyor|plank|atwood|carstart|manboat|circle|osc|mechwave|collision|orbit|pointcharge|capacitor|efield|eqgrav|bfield|composite|cyclotron|hall|induction|wireframe|acgen|refract|optics_sphere|doubleslit|thinfilm","title":"...","summary":"...","params":{...},"notes":["..."]}
-2) {"mode":"combo_mech","title":"...","summary":"...","combo":{"m":1,"v0":0,"g":9.8,"stages":[{"type":"incline|spring|flat|conveyor|collision|plank|loop|projectile",...}]},"notes":["..."]}
-3) {"mode":"combo_em","title":"...","summary":"...","combo":{"qm":1,"v0":0,"ang":0,"grav":false,"zones":[{"type":"acc|deflect|bfield|circleB|cross|drift",...}]},"notes":["..."]}
-incline字段:{dir:"down"|"up",theta,L,mu}; spring:{k,x0,mu}; flat:{L,mu,F}; conveyor:{L,vb,mu}; collision:{m2,v2,e,follow:"B"|"A"}; plank:{M,L,mu1,mu2,gap}; loop:{R,constr:"rope"|"rod"}; projectile:{h,k};
-acc:{w,E}; deflect:{w,E,d}; bfield:{w,B}; circleB:{R,B,cy}; cross:{w,E,B}; drift:{w,screen:true};`;
-  const userContent=[]; if(extra) userContent.push({type:'text',text:'补充题干：'+extra}); else userContent.push({type:'text',text:'请识别图中物理题目并输出JSON建模方案。'});
-  if(modalImageUrl) userContent.push({type:'image_url',image_url:{url:modalImageUrl}});
-  try{
-    const resp=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model,messages:[{role:'system',content:sys},{role:'user',content:userContent}],temperature:0.1})});
-    if(!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    const data=await resp.json();
-    const rawStr=(data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||'';
-    const cleaned=rawStr.replace(/```json\s*/gi,'').replace(/```/g,'').trim();
-    const sIdx=cleaned.indexOf('{'), eIdx=cleaned.lastIndexOf('}');
-    if(sIdx<0||eIdx<0) throw new Error('返回内容不含有效 JSON');
-    const plan=sanitizePlan(JSON.parse(cleaned.slice(sIdx,eIdx+1)));
-    if(!plan) throw new Error('JSON 方案未通过参数校验');
-    $('aiStatus').textContent='AI 解析成功！请确认右侧方案后点击生成演示。';
-    renderPlanPreview(plan);
-  }catch(e){ $('aiStatus').textContent='AI 识题失败：'+e.message; }
-}
-
 // Event bindings
 $('bPlay').onclick=()=>{ if(S.done) reset(); setRunning(!running); };
 $('bReset').onclick=()=>{ reset(); };
@@ -4107,50 +3679,9 @@ $('bToggleFormula').onclick=()=>{
   $('bToggleFormula').textContent=hid?'📐 显示公式':'📐 隐藏公式';
 };
 $('bGoCombo').onclick=()=>selectModel('combo');
-$('bPhoto').onclick=()=>openPhotoModal();
-$('bRefImg').onclick=()=>$('refImgPop').classList.toggle('show');
-$('bCloseRef').onclick=()=>$('refImgPop').classList.remove('show');
 document.querySelectorAll('.aside-tabs button').forEach(b=>b.onclick=()=>setAsideTab(b.dataset.tab));
 
-$('bCloseModal').onclick=closePhotoModal;
-$('photoModal').onclick=e=>{ if(e.target===$('photoModal')) closePhotoModal(); };
-$('dropZone').onclick=()=>$('fileInp').click();
-$('bUpload').onclick=()=>$('fileInp').click();
-$('fileInp').onchange=e=>{ if(e.target.files[0]) handleImageFile(e.target.files[0]); e.target.value=''; };
-$('bClearImg').onclick=()=>{ setModalImage(null); $('aiStatus').textContent=''; };
-['dragenter','dragover'].forEach(ev=>$('dropZone').addEventListener(ev,e=>{ e.preventDefault(); $('dropZone').classList.add('drag'); }));
-['dragleave','drop'].forEach(ev=>$('dropZone').addEventListener(ev,e=>{ e.preventDefault(); $('dropZone').classList.remove('drag'); }));
-$('dropZone').addEventListener('drop',e=>{ if(e.dataTransfer.files&&e.dataTransfer.files[0]) handleImageFile(e.dataTransfer.files[0]); });
-window.addEventListener('paste',e=>{ if(!$('photoModal').classList.contains('open')) return; const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(x=>x.type.startsWith('image/')); if(it) handleImageFile(it.getAsFile()); });
-$('bCam').onclick=async ()=>{
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ $('aiStatus').textContent='当前浏览器/环境不支持摄像头调用，请改用“选择图片”。'; return; }
-  try{
-    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
-    $('camVid').srcObject=camStream; $('camBox').classList.add('show'); $('aiStatus').textContent='';
-  }catch(e){ $('aiStatus').textContent='无法打开摄像头：'+e.message+'（可改用“选择图片”）'; }
-};
-$('bSnap').onclick=()=>{
-  const vid=$('camVid'); if(!vid.videoWidth) return;
-  const c=document.createElement('canvas'); c.width=vid.videoWidth; c.height=vid.videoHeight; c.getContext('2d').drawImage(vid,0,0);
-  setModalImage(c.toDataURL('image/jpeg',0.85)); stopCam(); $('aiStatus').textContent='拍照成功！';
-};
-$('bCamCancel').onclick=stopCam;
-$('aiProv').onchange=()=>{ const pv=AI_PROVS[$('aiProv').value]; if(pv&&pv.url){ $('aiUrl').value=pv.url; $('aiModel').value=pv.model; } saveAiCfg(); };
-['aiUrl','aiModel','aiKey'].forEach(id=>$(id).addEventListener('change',saveAiCfg));
-$('bParseLocal').onclick=()=>renderPlanPreview(parsePhysicsProblem($('probText').value));
-$('bLocalOCR').onclick=runLocalOCR;
-$('bVisionAI').onclick=callVisionAI;
-$('bApplyPlan').onclick=()=>applyParsedPlan(currentPlan);
-
-SAMPLE_PROBLEMS.forEach(([name,text])=>{
-  const b=document.createElement('button'); b.textContent=name;
-  b.onclick=()=>{ $('probText').value=text; $('aiStatus').textContent='已加载示例题，正在离线解析…'; renderPlanPreview(parsePhysicsProblem(text)); };
-  $('sampleBtns').appendChild(b);
-});
-loadAiCfg();
-
 document.addEventListener('keydown',e=>{
-  if($('photoModal').classList.contains('open')){ if(e.key==='Escape') closePhotoModal(); return; }
   const tg=e.target.tagName; if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA') return;
   if(e.code==='Space'){ e.preventDefault(); $('bPlay').click(); }
   else if(e.key==='r'||e.key==='R'){ reset(); }
